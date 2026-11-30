@@ -295,6 +295,9 @@ function internalLinks(lang, currentPath) {
     { href: "/quebec-tax-brackets/", label: "Quebec Tax Brackets 2026", sub: "Combined marginal rates" },
     { href: "/what-is-the-tax-in-quebec/", label: "What is the tax in Quebec?", sub: "Plain-English guide" },
     { href: "/quebec-tax-rate/", label: "Quebec Tax Rate", sub: "14.975% and other provinces" },
+    { href: "/montreal-sales-tax/", label: "Montreal Sales Tax", sub: "14.975% + 3.5% hotel tax" },
+    { href: "/plus-tax-quebec/", label: "Plus Tax in Quebec", sub: "$39.99 plus tax = $45.98" },
+    { href: "/quebec-hst-pst/", label: "Does Quebec Have HST or PST?", sub: "No: GST + QST" },
     { href: "/tps-tvq-calculator/", label: "TPS TVQ Calculator", sub: "French tax terms in English" },
     { href: "/canada-sales-tax-calculator/", label: "Canada Sales Tax Calculator", sub: "GST, HST, PST by province" },
     { href: "/ontario-sales-tax-calculator/", label: "Ontario Sales Tax Calculator", sub: "HST 13%" },
@@ -3348,6 +3351,7 @@ Total facturé&nbsp;=&nbsp;honoraires&nbsp;×&nbsp;1,14975</div>
 
   {
     url: "/taxes-incluses-vs-taxes-en-sus/",
+    pair: ["/taxes-incluses-vs-taxes-en-sus/", "/plus-tax-quebec/"],
     short: "Taxes en sus : veut dire quoi?",
     title: "Taxes en sus veut dire quoi? Prix réel à payer + tableau 2026",
     desc: "Taxes en sus = taxes en plus : le prix affiché n'inclut pas la TPS ni la TVQ. Voyez combien vous paierez vraiment, la différence avec « taxes incluses » et le tableau de 10 $ à 1 000 $.",
@@ -3736,7 +3740,7 @@ ${lodgingTable([80, 100, 125, 150, 200, 250, 300, 400])}
     },
     sections: `    <h2>The two sales taxes in Quebec</h2>
     <p>Quebec charges two separate sales taxes on most goods and services. The <strong>GST</strong> (Goods and Services Tax) is the 5% federal tax charged across Canada. The <strong>QST</strong> (Quebec Sales Tax, <em>TVQ</em> in French) is the 9.975% provincial tax collected by Revenu Québec. On a receipt they appear as two lines, often labelled TPS and TVQ.</p>
-    <p>Both taxes are calculated on the price before tax: the QST is <strong>not</strong> charged on the GST. That's why the combined rate is simply 5% + 9.975% = 14.975%. Quebec does not use HST.</p>
+    <p>Both taxes are calculated on the price before tax: the QST is <strong>not</strong> charged on the GST. That's why the combined rate is simply 5% + 9.975% = 14.975%. Quebec does not use HST (<a href="/quebec-hst-pst/">why Quebec has no HST or PST</a>).</p>
     <h2>How much is tax on common amounts in Quebec?</h2>
 ${addTable("en", [1, 5, 10, 20, 50, 100, 250, 500, 1000])}
     <p>Each tax is rounded to the cent, so $100 gives $5.00 GST and $9.98 QST. If a price already includes tax, about 13% of it is tax (14.975 ÷ 114.975): use the <a href="/reverse-tax-calculator-quebec/">reverse tax calculator</a> to find the price before tax.</p>
@@ -3750,11 +3754,11 @@ ${addTable("en", [1, 5, 10, 20, 50, 100, 250, 500, 1000])}
       <li>The sale of a used (resale) home</li>
     </ul>
     <h2>Are prices in Quebec shown with tax included?</h2>
-    <p>Usually not. Store shelves, menus and online prices are almost always shown <strong>before tax</strong>, and the 14.975% is added at the checkout. Two common exceptions: gasoline prices at the pump and SAQ (liquor store) prices already include tax.</p>
+    <p>Usually not. Store shelves, menus and online prices are almost always shown <strong>before tax</strong>, and the 14.975% is added at the checkout (see <a href="/plus-tax-quebec/">what "plus tax" means</a>). Two common exceptions: gasoline prices at the pump and SAQ (liquor store) prices already include tax.</p>
     <h2>Do you tip on the amount before or after tax?</h2>
     <p>In Quebec restaurants, tips of 15% to 20% are customary. Many people tip on the amount before tax. A handy shortcut: the two tax lines on your bill add up to almost exactly 15%, so tipping the same amount as the taxes is a 15% tip.</p>
     <h2>Can tourists get the tax back?</h2>
-    <p>No. Canada ended its GST visitor rebate program in 2007, and Quebec does not refund the QST to visitors. Tourists pay the same 14.975% as residents on purchases in Quebec. (Businesses registered for GST/QST can claim input tax credits, which is a different system.)</p>
+    <p>No. Canada ended its GST visitor rebate program in 2007, and Quebec does not refund the QST to visitors. Tourists pay the same 14.975% as residents on purchases in Quebec, including in <a href="/montreal-sales-tax/">Montreal</a>. (Businesses registered for GST/QST can claim input tax credits, which is a different system.)</p>
     <h2>How Quebec sales tax compares with other provinces</h2>
 ${provinceTable("en")}
     <p>Quebec's 14.975% is one of the highest in Canada, just under the 15% HST in New Brunswick, Newfoundland and Labrador and Prince Edward Island, and about 2 points above Ontario's 13% HST. See the <a href="/canada-sales-tax-calculator/">Canada sales tax calculator</a> to compare any amount.</p>
@@ -3774,6 +3778,135 @@ ${provinceTable("en")}
       { q: "Is Quebec sales tax the highest in Canada?", a: "Almost. At 14.975%, Quebec is just below the 15% HST of New Brunswick, Newfoundland and Labrador and Prince Edward Island, and above Ontario (13%), BC and Manitoba (12%), Saskatchewan (11%) and Alberta (5%)." },
       { q: "Do tourists get sales tax back in Quebec?", a: "No. The federal visitor rebate program ended in 2007 and Quebec does not refund the QST to visitors." },
       { q: "Is tax included in prices in Quebec?", a: "Usually not: most prices are shown before tax and the 14.975% is added at checkout. Gas at the pump and SAQ prices include tax." }
+    ]
+  },
+
+  /* EN — "montreal sales tax" cluster (taxes in montreal canada, tax in montreal, montreal tax rate,
+   * sales tax montreal canada … ~4,300 searches/mo, wowa.ca export 2026-11-29). No FR pair. */
+  {
+    url: "/montreal-sales-tax/",
+    lang: "en",
+    short: "Montreal sales tax",
+    title: "Montreal Sales Tax 2026: 14.975% (GST 5% + QST 9.975%) + Hotel Tax",
+    desc: "Sales tax in Montreal is 14.975%: 5% GST plus 9.975% QST, the same as the rest of Quebec. $100 = $114.98. No city sales tax; hotels add 3.5% lodging tax.",
+    h1: "What is the sales tax in Montreal?",
+    intro: "The tax rate in Montreal, what it applies to, and the extra tax on hotels.",
+    datePublished: "2026-11-30",
+    answer:
+      "<p>The sales tax in Montreal is <strong>14.975%</strong>: the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec). Montreal has <strong>no city sales tax</strong>, so the rate is the same as everywhere else in Quebec: a $100 purchase costs <strong>$114.98</strong>. Hotels and short-term rentals also charge a <strong>3.5% lodging tax</strong>.</p>",
+    facts: [
+      { k: "GST", v: "5%" },
+      { k: "QST", v: "9.975%" },
+      { k: "Montreal total", v: "14.975%" },
+      { k: "City sales tax", v: "None" },
+      { k: "Hotel lodging tax", v: "3.5%" },
+      { k: "$100 before tax", v: "$114.98" }
+    ],
+    cta: postCta("/quebec-tax-calculator/", "Calculate Montreal sales tax", "Enter a price to see the GST, the QST and the total you'll pay in Montreal."),
+    sections: `    <h2>Montreal sales tax rate in 2026</h2>
+    <p>Montreal charges the two Quebec sales taxes and nothing more: the <strong>GST</strong> of 5% and the <strong>QST</strong> (<em>TVQ</em> in French) of 9.975%. Both are calculated on the price before tax, which gives a combined rate of 14.975%. Canadian cities don't add their own sales tax, so Montreal, Quebec City, Laval and Gatineau all use the same rate.</p>
+    <h2>How much is tax on common amounts in Montreal?</h2>
+${addTable("en", [5, 10, 20, 50, 100, 200, 500, 1000])}
+    <p>Shortcut: multiply a price by <strong>1.14975</strong> for the total, or divide a receipt total by 1.14975 to find the price before tax (see the <a href="/reverse-tax-calculator-quebec/">reverse tax calculator</a>).</p>
+    <h2>Hotel tax in Montreal</h2>
+    <p>Hotels, B&amp;Bs and short-term rentals such as Airbnb add a <strong>3.5% lodging tax</strong> per night. GST and QST are then charged on the room price plus the lodging tax: a $100 room costs <strong>$119.00</strong> per night ($100 + $3.50 lodging tax, then 14.975%).</p>
+    <h2>Is tax included in prices in Montreal?</h2>
+    <p>Usually not. Shops, restaurants and websites show prices <strong>before tax</strong> and add the 14.975% at checkout, so a price marked "$39.99 plus tax" costs $45.98 (see <a href="/plus-tax-quebec/">what "plus tax" means</a>). Gasoline at the pump and SAQ liquor store prices already include tax.</p>
+    <h2>Tipping in Montreal</h2>
+    <p>At restaurants and bars, a tip of 15% to 20% is expected. The GST and QST lines on the bill add up to almost exactly 15%, so tipping the same amount as the taxes is an easy 15% tip.</p>
+    <h2>Can visitors get Montreal sales tax back?</h2>
+    <p>No. The federal visitor rebate ended in 2007 and Quebec does not refund the QST to tourists. Visitors pay the same 14.975% as residents.</p>
+    <h2>Other taxes you may see in Montreal</h2>
+    <ul>
+      <li><strong>Welcome tax:</strong> home buyers pay transfer duties, with higher brackets in Montreal than elsewhere in Quebec. See the <a href="/quebec-welcome-tax-calculator/">welcome tax calculator</a>.</li>
+      <li><strong>Income tax:</strong> Montreal residents pay Quebec and federal income tax; there is no city income tax. See the <a href="/quebec-income-tax-calculator/">Quebec income tax calculator</a>.</li>
+    </ul>
+    <p>Sources: Revenu Québec and the Canada Revenue Agency. Rates unchanged since 2013 (QST) and 2008 (GST).</p>`,
+    faqs: [
+      { q: "What is the sales tax in Montreal?", a: "14.975%: 5% GST plus 9.975% QST. Montreal has no city sales tax, so the rate is the same as the rest of Quebec." },
+      { q: "How much is tax on $100 in Montreal?", a: "$14.98 ($5.00 GST and $9.98 QST), for a total of $114.98." },
+      { q: "Does Montreal have HST?", a: "No. Montreal, like all of Quebec, charges the GST and the QST separately instead of a single HST." },
+      { q: "What is the hotel tax in Montreal?", a: "A 3.5% lodging tax per night, plus GST and QST on the room price and lodging tax. A $100 room costs $119.00 per night." },
+      { q: "Is tax included in Montreal prices?", a: "Usually not. Most prices are shown before tax and 14.975% is added at checkout. Gas and SAQ prices include tax." }
+    ]
+  },
+
+  /* EN — "quebec hst" / "quebec harmonized tax" / "quebec pst" cluster (~4,300 searches/mo combined,
+   * wowa.ca export 2026-11-29). Answers "does Quebec have HST or PST?". No FR pair. */
+  {
+    url: "/quebec-hst-pst/",
+    lang: "en",
+    short: "Quebec HST and PST",
+    title: "Does Quebec Have HST or PST? No: GST 5% + QST 9.975% (2026)",
+    desc: "Quebec has no HST and no PST. It charges the 5% GST plus the 9.975% QST, its own provincial sales tax, for 14.975%. Why it isn't HST, and how it compares.",
+    h1: "Does Quebec have HST or PST?",
+    intro: "Why Quebec uses GST + QST instead, and what that means on a receipt.",
+    datePublished: "2026-11-30",
+    answer:
+      "<p><strong>No.</strong> Quebec has <strong>no HST</strong> and no tax called PST. It charges the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec Sales Tax), which is Quebec's own provincial sales tax. Together they make <strong>14.975%</strong>: a $100 purchase costs $114.98. The QST is harmonized with the GST (same rules, same base), but the two are still charged as separate taxes.</p>",
+    facts: [
+      { k: "HST in Quebec", v: "No" },
+      { k: "PST in Quebec", v: "QST 9.975%" },
+      { k: "GST", v: "5%" },
+      { k: "Total", v: "14.975%" },
+      { k: "Collected by", v: "Revenu Québec" }
+    ],
+    cta: postCta("/quebec-tax-calculator/", "Calculate GST + QST", "Enter a price to see the GST, the QST and the total with tax in Quebec."),
+    sections: `    <h2>Why Quebec doesn't have HST</h2>
+    <p>The HST (Harmonized Sales Tax) is a single tax that combines the federal GST and a provincial portion, collected by the Canada Revenue Agency. Ontario and the four Atlantic provinces use it. Quebec chose to keep its own tax, the <strong>QST</strong>, administered by Revenu Québec. Since 2013 the QST follows the same rules as the GST and is no longer charged on the GST, which is why it is often called "harmonized"; it is still a separate tax with its own line on receipts.</p>
+    <h2>Is the QST Quebec's PST?</h2>
+    <p>Yes, in practice. In provinces like BC, Saskatchewan and Manitoba the provincial tax is called PST. In Quebec the equivalent is the QST (<em>TVQ</em> in French), at 9.975%. If a form or an app asks for Quebec's "PST rate", use 9.975%.</p>
+    <h2>GST + QST on common amounts</h2>
+${addTable("en", [10, 20, 50, 100, 500, 1000])}
+    <h2>Quebec vs HST and PST provinces</h2>
+${provinceTable("en")}
+    <p>At 14.975%, Quebec is just below the 15% HST of the Atlantic provinces and above Ontario's 13% HST. For other provinces, use the <a href="/hst-calculator/">HST calculator</a> or the <a href="/gst-pst-calculator/">GST PST calculator</a>.</p>
+    <h2>What this means on a receipt and an invoice</h2>
+    <p>A Quebec receipt shows two tax lines, GST (TPS) and QST (TVQ), instead of one HST line. Businesses registered in Quebec show both registration numbers and claim them back separately: input tax credits for the GST and input tax refunds for the QST.</p>`,
+    faqs: [
+      { q: "Does Quebec have HST?", a: "No. Quebec charges the 5% GST and the 9.975% QST separately. HST is used in Ontario, New Brunswick, Nova Scotia, Prince Edward Island and Newfoundland and Labrador." },
+      { q: "What is the PST in Quebec?", a: "Quebec's provincial sales tax is the QST, at 9.975%. Combined with the 5% GST, the total is 14.975%." },
+      { q: "What is the harmonized sales tax rate in Quebec?", a: "Quebec has no HST. Its combined GST + QST rate is 14.975%, close to the 15% HST of the Atlantic provinces." },
+      { q: "Is QST charged on GST?", a: "No. Since 2013 both taxes are calculated on the price before tax." }
+    ]
+  },
+
+  /* EN — "plus tax" cluster ("plus tax", "plus taxes", "39.99 plus tax", "29.99 plus tax" … ~4,200 searches/mo,
+   * wowa.ca export 2026-11-29). Pair of the FR post /taxes-incluses-vs-taxes-en-sus/. */
+  {
+    url: "/plus-tax-quebec/",
+    lang: "en",
+    pair: ["/taxes-incluses-vs-taxes-en-sus/", "/plus-tax-quebec/"],
+    short: "Plus tax in Quebec",
+    title: "Plus Tax Meaning: $39.99 Plus Tax in Quebec = ? (Price Table 2026)",
+    desc: "\"Plus tax\" means the 14.975% GST + QST is added at checkout. See the real price of $9.99, $29.99, $39.99, $49.99 and more plus tax in Quebec.",
+    h1: "What does \"plus tax\" mean in Quebec?",
+    intro: "The real price of common \"plus tax\" prices, and how to work it out.",
+    datePublished: "2026-11-30",
+    answer:
+      "<p><strong>\"Plus tax\"</strong> means the price shown does not include sales tax: it is added when you pay. In Quebec that's <strong>14.975%</strong> (5% GST + 9.975% QST), so multiply the price by <strong>1.14975</strong>. Example: <strong>$39.99 plus tax = $45.98</strong>.</p>",
+    facts: [
+      { k: "Plus tax", v: "Tax not included" },
+      { k: "Quebec tax", v: "14.975%" },
+      { k: "Real price", v: "price × 1.14975" },
+      { k: "$39.99 plus tax", v: "$45.98" },
+      { k: "$100 plus tax", v: "$114.98" }
+    ],
+    cta: postCta("/quebec-tax-calculator/", "Calculate any price plus tax", "Enter the price shown to see the GST, the QST and what you'll actually pay."),
+    sections: `    <h2>Common prices plus tax in Quebec</h2>
+${addTable("en", [9.99, 19.99, 24.99, 29.99, 35, 39.99, 40, 45, 49.99, 50, 59.99, 99.99, 100])}
+    <p>GST and QST are each rounded to the cent, as on a receipt.</p>
+    <h2>How to calculate a price plus tax</h2>
+    <p>Multiply the price by <strong>1.14975</strong>. For $29.99: $29.99 × 1.14975 = <strong>$34.48</strong> ($1.50 GST + $2.99 QST). To estimate in your head, add 15%: it is only 2.5 cents off per $100.</p>
+    <h2>"Plus tax" vs "tax included"</h2>
+    <p>A <strong>tax-included</strong> price is already the final amount. To find the price before tax, divide by 1.14975 instead: $45.98 tax included = $39.99 before tax. Use the <a href="/reverse-tax-calculator-quebec/">reverse tax calculator</a> for that. In French, "plus tax" is written <em>taxes en sus</em> or <em>+ tx</em>; see <a href="/taxes-incluses-vs-taxes-en-sus/" hreflang="fr-CA" lang="fr">taxes en sus</a>.</p>
+    <h2>Plus tax in other provinces</h2>
+    <p>The tax added depends on the province where you buy (or where an order is delivered): 13% in Ontario, 15% in the Atlantic provinces, 12% in BC and Manitoba, 11% in Saskatchewan and 5% in Alberta and the territories. Compare any price with the <a href="/canada-sales-tax-calculator/">Canada sales tax calculator</a>. Shopping in Montreal? See <a href="/montreal-sales-tax/">Montreal sales tax</a>.</p>`,
+    faqs: [
+      { q: "What does plus tax mean?", a: "The price shown doesn't include sales tax. It is added at checkout: 14.975% in Quebec (5% GST + 9.975% QST)." },
+      { q: "How much is $39.99 plus tax in Quebec?", a: "$45.98: $39.99 + $2.00 GST + $3.99 QST." },
+      { q: "How much is $29.99 plus tax in Quebec?", a: "$34.48: $29.99 + $1.50 GST + $2.99 QST." },
+      { q: "How do I calculate plus tax?", a: "Multiply the price by 1 plus the tax rate. In Quebec, price × 1.14975." }
     ]
   },
 ];
