@@ -2982,11 +2982,53 @@ TVQ&nbsp;=&nbsp;montant avant taxes&nbsp;×&nbsp;0,09975</div>
     </table>
     <h2>Ce qui n'a pas changé en 2026</h2>
     <p>La TVQ est passée à 9,975&nbsp;% en 2013 et la TPS est à 5&nbsp;% depuis 2008. Aucun changement de taux n'est entré en vigueur pour 2026. Certains produits (par exemple plusieurs aliments de base) sont détaxés ou exonérés et ne portent pas ces taxes.</p>
-    <p>Pour calculer un montant précis, utilisez la <a href="/">calculatrice TPS TVQ</a> ou la page des <a href="/taux-tps-tvq-quebec/">taux TPS TVQ au Québec</a>.</p>`,
+    <p>Pour calculer un montant précis, utilisez la <a href="/">calculatrice TPS TVQ</a> ou la page des <a href="/taux-tps-tvq-quebec/">taux TPS TVQ au Québec</a>. Pour l'an prochain, voyez le <a href="/taxe-quebec-2027/">calcul des taxes au Québec en 2027</a>.</p>`,
     faqs: [
       { q: "Quel est le taux de taxe au Québec en 2026?", a: "5 % de TPS et 9,975 % de TVQ, soit un taux combiné de 14,975 % sur la plupart des biens et services taxables." },
       { q: "Les taux de taxes ont-ils changé en 2026?", a: "Non. La TPS reste à 5 % et la TVQ à 9,975 %, des taux inchangés depuis 2013." },
       { q: "Tous les produits sont-ils taxés au Québec?", a: "Non. Certains biens et services, comme plusieurs aliments de base, sont détaxés ou exonérés de TPS et de TVQ." }
+    ]
+  },
+
+  {
+    url: "/taxe-quebec-2027/",
+    short: "Taxe au Québec en 2027",
+    title: "Calcul taxes Québec 2027 : TPS 5 % + TVQ 9,975 % = 14,975 %",
+    desc: "Taxes au Québec en 2027 : TPS 5 % et TVQ 9,975 %, soit 14,975 %. 100 $ = 114,98 $ avec taxes. Aucun changement de taux annoncé pour 2027. Tableau et calculatrice.",
+    h1: "Calcul des taxes au Québec en 2027",
+    intro: "Les taux TPS et TVQ pour 2027 et le calcul sur les montants courants.",
+    datePublished: "2026-11-30",
+    answer:
+      "<p>En 2027, les taxes au Québec sont de <strong>5&nbsp;% de TPS</strong> (fédérale) et de <strong>9,975&nbsp;% de TVQ</strong> (provinciale), soit <strong>14,975&nbsp;%</strong> au total : <strong>100&nbsp;$ + 5,00&nbsp;$ + 9,98&nbsp;$ = 114,98&nbsp;$</strong>. Aucun changement de taux n'a été annoncé pour 2027 (au 30 novembre 2026); ce sont les mêmes taux qu'en 2026.</p>",
+    facts: [
+      { k: "TPS 2027", v: "5 %" },
+      { k: "TVQ 2027", v: "9,975 %" },
+      { k: "Taux combiné", v: "14,975 %" },
+      { k: "Avec taxes", v: "montant × 1,14975" },
+      { k: "Avant taxes", v: "total ÷ 1,14975" }
+    ],
+    cta: postCta("/", "Calculer les taxes 2027", "Entrez un montant pour voir la TPS, la TVQ et le total avec taxes."),
+    sections: `    <h2>Calcul des taxes 2027 : combien sur 10&nbsp;$, 100&nbsp;$ ou 1&nbsp;000&nbsp;$?</h2>
+    <p>TPS et TVQ calculées sur le prix avant taxes, arrondies au cent comme sur une facture&nbsp;:</p>
+    <table class="data-table">
+      <thead><tr><th>Avant taxes</th><th>TPS 5&nbsp;%</th><th>TVQ 9,975&nbsp;%</th><th>Total avec taxes</th></tr></thead>
+      <tbody>
+        <tr><td>10,00&nbsp;$</td><td>0,50&nbsp;$</td><td>1,00&nbsp;$</td><td>11,50&nbsp;$</td></tr>
+        <tr><td>50,00&nbsp;$</td><td>2,50&nbsp;$</td><td>4,99&nbsp;$</td><td>57,49&nbsp;$</td></tr>
+        <tr><td>100,00&nbsp;$</td><td>5,00&nbsp;$</td><td>9,98&nbsp;$</td><td>114,98&nbsp;$</td></tr>
+        <tr><td>500,00&nbsp;$</td><td>25,00&nbsp;$</td><td>49,88&nbsp;$</td><td>574,88&nbsp;$</td></tr>
+        <tr><td>1 000,00&nbsp;$</td><td>50,00&nbsp;$</td><td>99,75&nbsp;$</td><td>1 149,75&nbsp;$</td></tr>
+      </tbody>
+    </table>
+    <h2>Les taux changent-ils en 2027?</h2>
+    <p>Non, aucun changement n'a été annoncé. La TPS est à 5&nbsp;% depuis 2008 et la TVQ à 9,975&nbsp;% depuis 2013. Ce qui change chaque année, ce sont les tranches d'impôt sur le revenu et les seuils de paie, pas la TPS ni la TVQ. Cette page sera mise à jour si un budget modifie ces taux.</p>
+    <h2>Retirer les taxes d'un prix en 2027</h2>
+    <p>Pour un prix taxes incluses, divisez par 1,14975&nbsp;: 114,98&nbsp;$ → 100,00&nbsp;$ avant taxes. Utilisez le <a href="/calcul-taxe-inverse-quebec/">calcul taxes inversé</a> pour le détail TPS et TVQ.</p>
+    <p>Pour l'année en cours, voyez aussi <a href="/taxe-quebec-2026/">la taxe au Québec en 2026</a> et l'<a href="/historique-taux-tps-tvq/">historique des taux TPS TVQ</a>.</p>`,
+    faqs: [
+      { q: "Quel est le taux de taxe au Québec en 2027?", a: "5 % de TPS et 9,975 % de TVQ, soit 14,975 % au total sur la plupart des biens et services taxables. Aucun changement n'a été annoncé pour 2027." },
+      { q: "Comment calculer les taxes en 2027 au Québec?", a: "Multipliez le montant avant taxes par 1,14975. Exemple : 100 $ × 1,14975 = 114,98 $ (TPS 5,00 $ et TVQ 9,98 $)." },
+      { q: "La TPS ou la TVQ augmentent-elles en 2027?", a: "Aucune hausse n'a été annoncée au 30 novembre 2026. La TPS reste à 5 % et la TVQ à 9,975 %." }
     ]
   },
 
@@ -3307,12 +3349,12 @@ Total facturé&nbsp;=&nbsp;honoraires&nbsp;×&nbsp;1,14975</div>
   {
     url: "/taxes-incluses-vs-taxes-en-sus/",
     short: "Taxes en sus : veut dire quoi?",
-    title: "Taxes en sus : veut dire quoi? (100 $ = 114,98 $) + calcul 2026",
-    desc: "« Taxes en sus » veut dire taxes en plus : le prix affiché n'inclut pas la TPS ni la TVQ. 100 $ taxes en sus = 114,98 $ à payer. Taxes incluses = prix final. Tableau et formules 2026.",
+    title: "Taxes en sus veut dire quoi? Prix réel à payer + tableau 2026",
+    desc: "Taxes en sus = taxes en plus : le prix affiché n'inclut pas la TPS ni la TVQ. Voyez combien vous paierez vraiment, la différence avec « taxes incluses » et le tableau de 10 $ à 1 000 $.",
     h1: "Taxes en sus : qu'est-ce que ça veut dire?",
     intro: "Taxes en sus ou taxes incluses : deux façons d'afficher un prix, un seul total réel.",
     datePublished: "2026-06-15",
-    dateModified: "2026-11-25",
+    dateModified: "2026-11-30",
     answer:
       "<p><strong>Taxes en sus</strong> veut dire <strong>taxes en plus</strong>&nbsp;: le prix affiché n'inclut pas la TPS ni la TVQ. Au Québec, ajoutez <strong>14,975&nbsp;%</strong>&nbsp;: <strong>100&nbsp;$ taxes en sus = 114,98&nbsp;$</strong> à payer. À l'inverse, un prix <strong>taxes incluses</strong> est déjà le total final (100&nbsp;$ taxes incluses = 86,98&nbsp;$ avant taxes).</p>",
     facts: [

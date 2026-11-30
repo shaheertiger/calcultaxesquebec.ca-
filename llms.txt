@@ -73,6 +73,7 @@
 - Comment calculer la TPS et la TVQ au Québec?: https://www.calcultaxesquebec.ca/comment-calculer-tps-tvq-quebec/
 - Comment retirer les taxes d'un prix au Québec?: https://www.calcultaxesquebec.ca/comment-retirer-taxes-prix-quebec/
 - Quelle est la taxe au Québec en 2026?: https://www.calcultaxesquebec.ca/taxe-quebec-2026/
+- Calcul des taxes au Québec en 2027: https://www.calcultaxesquebec.ca/taxe-quebec-2027/
 - TPS et TVQ : quelle est la différence?: https://www.calcultaxesquebec.ca/difference-tps-tvq/
 - Quels produits n'ont pas de TPS/TVQ au Québec?: https://www.calcultaxesquebec.ca/produits-sans-taxes-quebec/
 - Taxable, détaxé ou exonéré : quelle différence au Québec?: https://www.calcultaxesquebec.ca/taxable-detaxe-exonere-quebec/

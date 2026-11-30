@@ -280,6 +280,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.calcultaxesquebec.ca/taxe-quebec-2026/"/>
   </url>
   <url>
+    <loc>https://www.calcultaxesquebec.ca/taxe-quebec-2027/</loc>
+    <lastmod>2026-11-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.calcultaxesquebec.ca/difference-tps-tvq/</loc>
     <lastmod>2026-11-17</lastmod>
     <changefreq>monthly</changefreq>
@@ -317,7 +323,7 @@
   </url>
   <url>
     <loc>https://www.calcultaxesquebec.ca/taxes-incluses-vs-taxes-en-sus/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
