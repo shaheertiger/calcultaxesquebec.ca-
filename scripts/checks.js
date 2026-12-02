@@ -20,6 +20,37 @@ const sitemap = read("sitemap.xml");
 const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const paths = pages.map((u) => u.replace(SITE, ""));
 
+
+/* Main content as words: from the H1 to the related-links block, tags stripped; calculator widgets (<!--tool-->) excluded. */
+function mainText(h) {
+  const start = h.indexOf("<h1"), endRel = h.indexOf('id="links-title"');
+  const body = h.slice(start, endRel > 0 ? endRel : h.indexOf("</main>"));
+  return body.replace(/<!--tool-->[\s\S]*?<!--\/tool-->/g, " ").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&[a-z]+;/g, " ");
+}
+/* First n words of the main content, with markup kept, so links in it can be checked. */
+function firstWords(h, n) {
+  const start = h.indexOf("<h1");
+  let words = 0, i = start;
+  while (i < h.length && words < n) {
+    if (h[i] === "<") { i = h.indexOf(">", i) + 1; continue; }
+    const m = /^[^<\s]+/.exec(h.slice(i, i + 200));
+    if (m) { words++; i += m[0].length; } else i++;
+  }
+  return h.slice(start, i);
+}
+/* Share of 5-word shingles two pages have in common, as % of the smaller page (pairs, worst first). */
+function similarity(list) {
+  const sh = (p) => { const w = mainText(read(fileFor(p))).toLowerCase().split(/\s+/).filter(Boolean); const s = new Set(); for (let i = 0; i + 5 <= w.length; i++) s.add(w.slice(i, i + 5).join(" ")); return s; };
+  const S = Object.fromEntries(list.map((p) => [p, sh(p)]));
+  const out = [];
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = S[list[i]], b = S[list[j]]; let n = 0; for (const x of a) if (b.has(x)) n++;
+    out.push({ a: list[i], b: list[j], pct: (100 * n) / Math.min(a.size, b.size) });
+  }
+  return out.sort((x, y) => y.pct - x.pct);
+}
+
+let SIMS = [];
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
 
@@ -119,10 +150,53 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
 /* 6. reverse-tax unit test (5 cases, build math + calculator.js) */
 for (const r of require("./reverse-tax.test.js")) check("reverse-tax " + r.line, r.ok);
 
+
+/* 7. Dec 2 2026 (Batch 1): English sales-tax page is the EN hub */
+{
+  const SALES_EN = "/quebec-tax-calculator/";
+  const anchor = `href="${SALES_EN}">Quebec sales tax calculator</a>`;
+  const missing = [];
+  for (const p of paths) {
+    const h = read(fileFor(p));
+    if (/<html lang="en/.test(h) && p !== SALES_EN && !h.includes(anchor)) missing.push(p);
+  }
+  check("every EN page links to /quebec-tax-calculator/ with the anchor 'Quebec sales tax calculator'", !missing.length, missing.join(", "));
+  const h = read(fileFor(SALES_EN));
+  check("EN sales page: title", (h.match(/<title>([^<]*)/) || [])[1] === "Quebec Sales Tax Calculator 2026 (GST 5% + QST 9.975%)");
+  check("EN sales page: calculator before the first H2", h.indexOf("data-calc") > 0 && h.indexOf("data-calc") < h.indexOf("<h2"));
+  check("EN sales page: first sentence", h.includes('<p class="intro">Quebec sales tax is 14.975%: 5% GST plus 9.975% QST, so $100 becomes $114.98.'));
+  check("EN sales page: hreflang pair with the French homepage",
+    h.includes(`hreflang="fr-CA" href="${SITE}/"`) && h.includes(`hreflang="en-CA" href="${SITE}${SALES_EN}"`));
+  const early = [];
+  for (const p of ["/what-is-the-tax-in-quebec/", "/montreal-sales-tax/", "/quebec-hst-pst/", "/plus-tax-quebec/"]) {
+    if (!firstWords(read(fileFor(p)), 200).includes(`href="${SALES_EN}"`)) early.push(p);
+  }
+  check("4 EN guides link to the sales-tax page in their first 200 words", !early.length, early.join(", "));
+}
+
+/* 8. salary cluster: hub links every child, children link back early, no two pages share > 20 % of body text */
+{
+  const HUB = "/salaire-quebec/";
+  const kids = paths.filter((p) => /^\/salaire-.+-quebec\/$/.test(p) && p !== "/salaire-moyen-quebec/");
+  if (paths.includes(HUB)) {
+    const hub = read(fileFor(HUB));
+    const notLinked = kids.filter((k) => !hub.includes(`href="${k}"`));
+    check("salary hub links every salary page", kids.length >= 5 && !notLinked.length, notLinked.join(", ") || `${kids.length} pages`);
+    const late = kids.filter((k) => !firstWords(read(fileFor(k)), 200).includes(`href="${HUB}"`));
+    check("salary pages link back to the hub in their first 200 words", !late.length, late.join(", "));
+    const sims = similarity([...kids, "/salaire-moyen-quebec/"].filter((p) => paths.includes(p)));
+    SIMS = sims;
+    const worst = sims[0] || { a: "", b: "", pct: 0 };
+    check(`salary pages share ≤ 20% of body text (max ${worst.pct.toFixed(1)}%: ${worst.a} vs ${worst.b})`, worst.pct <= 20);
+  }
+}
+
 module.exports = results;
+results.similarity = SIMS;
 if (require.main === module || process.env.CHECKS_FROM_BUILD) {
   for (const r of results) console.log(`${r.ok ? "ok  " : "FAIL"}  ${r.name}${!r.ok && r.detail ? "  -> " + r.detail : ""}`);
   const failed = results.filter((r) => !r.ok).length;
+  if (SIMS.length) { console.log("salary similarity (5-word shingles, % of the smaller page), worst 5:"); for (const x of SIMS.slice(0, 5)) console.log(`      ${x.pct.toFixed(1)}%  ${x.a} vs ${x.b}`); }
   console.log(`${results.length - failed}/${results.length} checks passed`);
   if (failed) process.exitCode = 1;
 }

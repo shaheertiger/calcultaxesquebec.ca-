@@ -353,3 +353,16 @@ section.content p { color: var(--muted); margin: 0 0 12px; }
 [data-tip] .mode-switch { grid-template-columns: repeat(4, 1fr); margin: 0; }
 [data-tip] .field + .field { margin-top: 16px; }
 [data-tip] .people { width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card, #fff); color: inherit; }
+
+/* Dates de versement / jours fériés (Dec 2026) */
+.data-table.dates tr:last-child td { font-weight: inherit; }
+.data-table.dates tr.past td { color: var(--muted); }
+.data-table.dates tr.next td { font-weight: 800; background: var(--surface); }
+.data-table.dates tr.next td:first-child::before { content: "→ "; }
+.next-box { border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 22px; }
+.next-box .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; color: var(--muted); display: block; margin-bottom: 8px; }
+.next-box ul { list-style: none; margin: 0; padding: 0; }
+.next-box li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.next-box li:last-child { border-bottom: 0; }
+.next-box li b { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+[data-ferie] select { width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card, #fff); color: inherit; }

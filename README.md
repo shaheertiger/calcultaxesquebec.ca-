@@ -58,6 +58,12 @@ instantané et excellents Core Web Vitals.
 | `/calcul-taxes-nouvelle-ecosse/` | calcul taxes nouvelle-écosse (TVH 14 %) |
 | `/calcul-taxes-alberta/` | calcul taxes alberta (TPS 5 %) |
 | `/calcul-taxes-colombie-britannique/` | calcul taxes colombie-britannique (TPS + TVP 12 %) |
+| `/dates-versement-2026-quebec/` | dates de versement 2026 (RRQ, crédit TPS, ACE, allocation famille, PSV) — dates officielles, `SOLIDARITY_DATES` à remplir |
+| `/quebec-payment-dates-2026/` | quebec pension dates / quebec pension plan payment dates (EN) |
+| `/jours-feries-quebec-2026/` | jours fériés québec 2026, prochain férié, vacances construction, indemnité 1/20 (moteur : `assets/js/ferie.js`) |
+| `/quebec-statutory-holidays-2026/` | quebec statutory holidays 2026 (EN) |
+| `/salaire-quebec/` | hub salaires par métier (brut et net) ; enfants `/salaire-{metier}-quebec/` (données : `SALARY_JOBS`) |
+| `/salaire-moyen-quebec/` | salaire moyen québec (Statistique Canada) |
 
 Les tableaux des pages impôt/paie sont calculés au build par le même moteur que la
 calculatrice (`assets/js/salary.js`, exporté pour Node) : modifiez les paramètres
