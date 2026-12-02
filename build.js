@@ -870,7 +870,7 @@ const pages = [];
 // 1. Home (FR)
 pages.push({
   url: "/",
-  modified: "2026-11-28",
+  modified: "2026-12-02",
   out: "index.html",
   lang: "fr",
   mode: "add",
@@ -885,7 +885,8 @@ pages.push({
     { q: "Combien de taxes sur 100 $ au Québec?", a: "Sur 100&nbsp;$ avant taxes, la TPS est de 5,00&nbsp;$ et la TVQ de 9,98&nbsp;$, soit 14,98&nbsp;$ de taxes et un total de 114,98&nbsp;$." },
     { q: "Comment calculer 15 % de taxes au Québec?", a: "Le taux réel n'est pas 15&nbsp;% mais 14,975&nbsp;%. Multipliez le prix par 1,14975 pour obtenir le total. Arrondir à 15&nbsp;% surestime les taxes de 2,5&nbsp;cents par 100&nbsp;$." },
     { q: "Quels produits ne sont pas taxés au Québec?", a: "Les produits alimentaires de base (épicerie), les médicaments sur ordonnance, la plupart des loyers résidentiels et certains services de santé et d'éducation sont détaxés ou exonérés. Les plats préparés, l'alcool, les boissons gazeuses et les grignotines sont taxables." },
-    { q: "Comment faire le calcul des taxes 2026 au Québec?", a: "100&nbsp;$ + TPS 5,00&nbsp;$ + TVQ 9,98&nbsp;$ = 114,98&nbsp;$. En 2026, la TPS est de 5&nbsp;% et la TVQ de 9,975&nbsp;%, toutes deux calculées sur le prix avant taxes&nbsp;: multipliez le montant par 1,14975 pour obtenir le total." },
+    { q: "Comment faire le calcul des taxes&nbsp;?", a: "Multipliez le montant avant taxes par 1,14975&nbsp;: 100&nbsp;$ + TPS 5,00&nbsp;$ + TVQ 9,98&nbsp;$ = 114,98&nbsp;$. La TPS (5&nbsp;%) et la TVQ (9,975&nbsp;%) sont toutes deux calculées sur le prix avant taxes, puis arrondies au cent." },
+    { q: "Calcul taxes 2026&nbsp;: quel taux&nbsp;?", a: "En 2026, le taux est de 14,975&nbsp;% au Québec&nbsp;: TPS 5&nbsp;% + TVQ 9,975&nbsp;%. Ces taux n'ont pas changé depuis 2013 (TVQ) et 2008 (TPS). Pour le calcul taxes 2026, multipliez donc le prix par 1,14975." },
     { q: "Comment calculer le montant avec taxes?", a: "Montant avec taxes = montant × 1,14975. Exemple&nbsp;: 250&nbsp;$ × 1,14975 = 287,44&nbsp;$ (12,50&nbsp;$ de TPS et 24,94&nbsp;$ de TVQ)." },
     { q: "Existe-t-il un calculateur de taxes Québec en ligne gratuit?", a: "Oui&nbsp;: entrez 100&nbsp;$ dans le <a href=\"#calculatrice\">calculateur de taxes Québec</a> en haut de cette page et vous obtenez 114,98&nbsp;$ (TPS 5,00&nbsp;$, TVQ 9,98&nbsp;$). Ce calcul TPS TVQ en ligne est gratuit, sans compte, et fonctionne aussi hors ligne." },
     { q: "Comment calculer le prix avec taxes au Québec?", a: "Multipliez le prix avant taxes par 1,14975. Exemple&nbsp;: 80&nbsp;$ × 1,14975 = 91,98&nbsp;$ avec taxes (4,00&nbsp;$ de TPS et 7,98&nbsp;$ de TVQ)." },
@@ -897,7 +898,7 @@ pages.push({
     TRUST_FR +
     `
   <section class="content" aria-labelledby="table-title">
-    <h2 id="table-title">Calcul des taxes 2026 au Québec</h2>
+    <h2 id="table-title">Calcul des taxes 2026 (TPS 5&nbsp;% + TVQ 9,975&nbsp;%)</h2>
     <p><b>100&nbsp;$ + TPS 5,00&nbsp;$ + TVQ 9,98&nbsp;$ = 114,98&nbsp;$.</b> En 2026, la TPS est de 5&nbsp;% et la TVQ de 9,975&nbsp;%, soit 14,975&nbsp;% au total. Le calcul taxes 2026 pour 10&nbsp;$, 100&nbsp;$ ou 1&nbsp;000&nbsp;$, arrondi au cent comme sur une facture&nbsp;:</p>
 ${addTable("fr", [1, 5, 10, 20, 25, 50, 75, 100, 200, 250, 500, 1000, 2000, 5000, 10000])}
   </section>
@@ -918,8 +919,13 @@ Exemple : 80,00 $ × 1,14975 = 91,98 $</div>
     <p>Vous avez un prix avec taxes incluses? Choisissez «&nbsp;Retirer les taxes&nbsp;» dans la calculatrice, entrez le total et obtenez le montant avant taxes, la TPS et la TVQ. Formule&nbsp;: <b>montant avant taxes = total ÷ 1,14975</b> (114,98&nbsp;$ → 100,00&nbsp;$). Pour le tableau complet, utilisez le <a href="/calcul-taxe-inverse-quebec/">calcul taxes inversé : montant avant taxes</a>.</p>
   </section>
   <section class="content" aria-labelledby="simple-title">
-    <h2 id="simple-title">Calculateur de taxes Québec en ligne</h2>
+    <h2 id="simple-title">Calculateur de taxes : comment ça marche</h2>
     <p>Entrez un montant dans le <a href="#calculatrice">calculateur de taxes Québec</a> ci-dessus&nbsp;: 100&nbsp;$ donne 114,98&nbsp;$, TPS et TVQ séparées, gratuitement et sans compte (TPS TVQ en ligne).</p>
+    <ol>
+      <li>Entrez le montant, avec une virgule ou un point (ex. 100 ou 49,99).</li>
+      <li>Choisissez «&nbsp;Ajouter les taxes&nbsp;» (prix avant taxes) ou «&nbsp;Retirer les taxes&nbsp;» (prix taxes incluses).</li>
+      <li>Le calcul de taxes s'affiche pendant la frappe&nbsp;: TPS = montant × 5&nbsp;%, TVQ = montant × 9,975&nbsp;%, total = montant × 1,14975, chaque taxe arrondie au cent.</li>
+    </ol>
     <p>Il vous aide à ajouter ou retirer les taxes du Québec en quelques secondes et utilise les taux courants de TPS et de TVQ applicables à la plupart des produits et services taxables.</p>
     <h2>Ajouter ou retirer les taxes</h2>
     <p>Choisissez «&nbsp;Ajouter les taxes&nbsp;» pour partir d'un prix avant taxes. Choisissez «&nbsp;Retirer les taxes&nbsp;» si votre prix inclut déjà la TPS et la TVQ.</p>
@@ -942,22 +948,23 @@ const INV_WRONG_SUB = r2(114.98 * 0.85025);            // error 1: × 0,85025
 const INV_WRONG_SEQ = r2(114.98 / 1.05 / 1.09975);     // error 2: TPS then TVQ removed one after the other
 pages.push({
   url: "/calcul-taxe-inverse-quebec/",
-  modified: "2026-11-28",
+  modified: "2026-12-02",
   out: "calcul-taxe-inverse-quebec/index.html",
   pair: ["/calcul-taxe-inverse-quebec/", "/reverse-tax-calculator-quebec/"],
   lang: "fr",
   mode: "remove",
   calcOpts: { prefill: 114.98, note: "Arrondi au cent près&nbsp;: montant avant taxes = total ÷ 1,14975, arrondi au cent; la TPS (5&nbsp;%) et la TVQ (9,975&nbsp;%) sont calculées sur ce montant arrondi, puis arrondies au cent." },
-  title: "Calcul taxes inversé Québec 2026 : avant taxes = total ÷ 1,14975",
+  title: "Calcul taxes inversées 2026 : montant avant taxes (TPS + TVQ)",
   desc: `114,98 $ taxes incluses = ${plain$(INV.base)} avant taxes (TPS ${plain$(INV.g)} + TVQ ${plain$(INV.q)}). Calcul taxes inversé 2026 : montant avant taxes = total ÷ 1,14975.`,
-  h1: "Calcul taxes inversé Québec 2026",
-  intro: `Pour trouver le montant avant taxes, divisez le total par 1,14975&nbsp;: 114,98&nbsp;$ → <b>${fr$(INV.base)}</b> (TPS ${fr$(INV.g)} + TVQ ${fr$(INV.q)}).`,
+  h1: "Calcul de taxes inversé (TPS + TVQ) 2026",
+  intro: `Montant avant taxes = prix ÷ 1,14975&nbsp;: 114,98&nbsp;$ ÷ 1,14975 = <b>${fr$(INV.base)} avant taxes</b> (TPS ${fr$(INV.g)} + TVQ ${fr$(INV.q)}).`,
   crumbs: [{ name: "Accueil", href: "/" }, { name: "Calcul Taxe Inverse Québec", href: "/calcul-taxe-inverse-quebec/" }],
   faqs: [
-    { q: "Comment calculer les taxes inversées au Québec en 2026?", a: `Divisez le total taxes incluses par 1,14975. Exemple&nbsp;: 114,98&nbsp;$ ÷ 1,14975 = ${fr$(INV.base)} avant taxes, dont ${fr$(INV.g)} de TPS et ${fr$(INV.q)} de TVQ. Les taux sont les mêmes qu'en 2025&nbsp;: TPS 5&nbsp;% et TVQ 9,975&nbsp;%.` },
+    { q: "Calcul taxes inversé Québec 2026&nbsp;: comment faire&nbsp;?", a: `Divisez le total taxes incluses par 1,14975. Exemple&nbsp;: 114,98&nbsp;$ ÷ 1,14975 = ${fr$(INV.base)} avant taxes, dont ${fr$(INV.g)} de TPS et ${fr$(INV.q)} de TVQ.` },
     { q: "Comment faire un calcul avant taxes?", a: `Prenez le prix taxes incluses et divisez-le par 1,14975. Pour 50&nbsp;$&nbsp;: 50&nbsp;$ ÷ 1,14975 = ${fr$(INV50.base)} avant taxes, avec ${fr$(INV50.g)} de TPS et ${fr$(INV50.q)} de TVQ incluses.` },
-    { q: "Comment calculer le prix avant taxes au Québec?", a: `Prix avant taxes = prix taxes incluses ÷ 1,14975. Exemple&nbsp;: 229,95&nbsp;$ ÷ 1,14975 = ${fr$(INV230.base)} avant taxes, dont ${fr$(INV230.g)} de TPS et ${fr$(INV230.q)} de TVQ.` },
-    { q: "Comment retirer la TPS et la TVQ d'un prix?", a: `Divisez le prix par 1,14975 en une seule fois, puis calculez 5&nbsp;% (TPS) et 9,975&nbsp;% (TVQ) du résultat. Sur 100&nbsp;$ taxes incluses&nbsp;: ${fr$(INV100.base)} avant taxes, ${fr$(INV100.g)} de TPS et ${fr$(INV100.q)} de TVQ.` },
+    { q: "Comment trouver le montant avant taxes&nbsp;?", a: `Prix avant taxes = prix taxes incluses ÷ 1,14975. Exemple&nbsp;: 229,95&nbsp;$ ÷ 1,14975 = ${fr$(INV230.base)} avant taxes, dont ${fr$(INV230.g)} de TPS et ${fr$(INV230.q)} de TVQ.` },
+    { q: "Calcul TPS TVQ inversé 2026&nbsp;: comment séparer la TPS et la TVQ&nbsp;?", a: `Divisez le prix par 1,14975 en une seule fois, puis calculez 5&nbsp;% (TPS) et 9,975&nbsp;% (TVQ) du résultat. Sur 100&nbsp;$ taxes incluses&nbsp;: ${fr$(INV100.base)} avant taxes, ${fr$(INV100.g)} de TPS et ${fr$(INV100.q)} de TVQ.` },
+    { q: "Taxe inversé 2026&nbsp;: les taux ont-ils changé&nbsp;?", a: "Non. En 2026, la TPS est toujours de 5&nbsp;% et la TVQ de 9,975&nbsp;%, comme en 2025&nbsp;: le diviseur reste 1,14975 (total ÷ 1,14975 = montant avant taxes)." },
     { q: "Quel pourcentage de taxes est inclus dans un prix au Québec?", a: "Environ 13,02&nbsp;% d'un prix taxes incluses est constitué de taxes (14,975 ÷ 114,975). Retirer 14,975&nbsp;% du total est une erreur courante&nbsp;: on obtient un montant trop bas." },
     { q: "Pourquoi mon calcul inversé diffère-t-il d'un cent?", a: "Les taxes de la facture d'origine ont été arrondies au cent. En repartant du total, le montant avant taxes peut donc différer d'un ou deux cents du prix affiché en magasin." }
   ],
@@ -985,7 +992,7 @@ pages.push({
     <p>Le prix avant taxes, le montant avant taxes et le prix hors taxes désignent la même chose&nbsp;: le prix sans la TPS ni la TVQ. Pour faire l'opération inverse et calculer le montant avec taxes, multipliez par 1,14975.</p>
   </section>
   <section class="content" aria-labelledby="rtable-title">
-    <h2 id="rtable-title">Taxes inversées 2026 : prix avant taxes pour les montants courants</h2>
+    <h2 id="rtable-title">Taxes inversées 2026 : montant avant taxes pour les montants courants</h2>
     <p>TPS et TVQ incluses dans chaque total, calculées avec les taux 2026 et arrondies au cent&nbsp;:</p>
 ${removeTable("fr", [1, 5, 10, 20, 25, 50, 75, 100, 114.98, 150, 200, 250, 500, 1000, 1500, 2000, 5000, 10000])}
   </section>
@@ -995,14 +1002,14 @@ ${removeTable("fr", [1, 5, 10, 20, 25, 50, 75, 100, 114.98, 150, 200, 250, 500, 
 TPS incluse = montant avant taxes × 5&nbsp;%
 TVQ incluse = montant avant taxes × 9,975&nbsp;%</div>
     <p>Un prix taxes incluses vaut 114,975&nbsp;% du prix avant taxes (100&nbsp;% + 5&nbsp;% de TPS + 9,975&nbsp;% de TVQ). Pour revenir au montant de base, on divise donc par 1,14975, puis on répartit la TPS et la TVQ. Les taux n'ont pas changé en 2026.</p>
-    <h2 id="avant-title">Prix avant taxes : retirer la TPS et la TVQ d'un prix</h2>
+    <h2 id="avant-title">Calcul avant taxes : retirer la TPS et la TVQ d'un prix</h2>
     <p>Pour un reçu, une note de frais ou une réclamation de crédits de taxe sur les intrants (CTI/RTI), il suffit souvent de connaître la part de chaque taxe dans le total&nbsp;:</p>
     <ul class="benefits">
       <li>TPS incluse = total × 5 ÷ 114,975 (≈ 4,349&nbsp;%)</li>
       <li>TVQ incluse = total × 9,975 ÷ 114,975 (≈ 8,676&nbsp;%)</li>
       <li>Taxes incluses = total × 14,975 ÷ 114,975 (≈ 13,025&nbsp;%)</li>
     </ul>
-    <h2 id="err-title">Erreurs fréquentes</h2>
+    <h2 id="err-title">TPS TVQ inversé : erreurs fréquentes</h2>
     <ul>
       <li><b>Multiplier par 0,85025 au lieu de diviser par 1,14975.</b> Retirer 14,975&nbsp;% du total donne 114,98&nbsp;$ × 0,85025 = ${fr$(INV_WRONG_SUB)}, soit ${fr$(r2(INV.base - INV_WRONG_SUB))} de trop peu. Les taxes ont été ajoutées sur le prix avant taxes&nbsp;: il faut diviser.</li>
       <li><b>Retirer la TPS et la TVQ séparément du total.</b> Diviser par 1,05 puis par 1,09975 donne ${fr$(INV_WRONG_SEQ)} au lieu de ${fr$(INV.base)}&nbsp;: la TVQ ne se calcule pas sur la TPS. Divisez une seule fois par 1,14975.</li>
@@ -1010,7 +1017,7 @@ TVQ incluse = montant avant taxes × 9,975&nbsp;%</div>
       <li><b>S'inquiéter d'un écart d'un cent.</b> Comme le prix d'origine a été arrondi au cent, le calcul inversé peut différer d'un ou deux cents.</li>
     </ul>
     <h2>Calculer dans l'autre sens</h2>
-    <p>Pour ajouter les taxes à un prix avant taxes, utilisez le <a href="/">calcul TPS TVQ</a>. Pour la méthode expliquée en détail, lisez <a href="/comment-retirer-taxes-prix-quebec/">comment retirer les taxes d'un prix au Québec</a>.</p>
+    <p>Pour ajouter les taxes à un prix avant taxes, utilisez le <a href="/">calculateur de taxes</a>. Pour la méthode expliquée en détail, lisez <a href="/comment-retirer-taxes-prix-quebec/">comment retirer les taxes d'un prix au Québec</a>.</p>
   </section>`
 });
 
@@ -1683,7 +1690,7 @@ ${provCompareTable("fr", 1000)}
       <li><b>TPS</b> (5&nbsp;%)&nbsp;: taxe fédérale, seule taxe en Alberta et dans les territoires.</li>
       <li><b>TVH</b>&nbsp;: TPS et taxe provinciale fusionnées en une seule taxe (Ontario et provinces de l'Atlantique).</li>
       <li><b>TVP / TVD</b>&nbsp;: taxe provinciale distincte en Colombie-Britannique (7&nbsp;%), en Saskatchewan (6&nbsp;%) et au Manitoba (7&nbsp;%).</li>
-      <li><b>TVQ</b> (9,975&nbsp;%)&nbsp;: taxe de vente du Québec, perçue par Revenu Québec. Voir le <a href="/">calcul TPS TVQ</a>.</li>
+      <li><b>TVQ</b> (9,975&nbsp;%)&nbsp;: taxe de vente du Québec, perçue par Revenu Québec. Voir le <a href="/">calcul des taxes 2026</a> au Québec.</li>
     </ul>
     <h2>Comment calculer les taxes dans chaque province</h2>
     <p>Multipliez le prix avant taxes par 1 + le taux total&nbsp;: × 1,13 en Ontario, × 1,15 au Nouveau-Brunswick, × 1,12 en Colombie-Britannique, × 1,05 en Alberta. Pour retirer les taxes d'un total, divisez par ce même nombre, comme dans le <a href="/calcul-taxe-inverse-quebec/">calcul de taxe inverse</a>. Chaque taxe est arrondie au cent près.</p>
@@ -1773,7 +1780,7 @@ ${provAmountTable("fr", ON, ON_AMOUNTS)}
 ${provRemoveTable("fr", ON, ON_TOTALS)}
     <h2>Taxes Québec vs Ontario</h2>
 ${qcVsOnTable("fr")}
-    <p>Le Québec perçoit deux taxes (TPS et TVQ) alors que l'Ontario n'en perçoit qu'une (TVH). Voir le <a href="/">calcul TPS TVQ</a> pour le Québec ou le <a href="/calcul-taxes-canada/">calcul des taxes au Canada</a> pour les autres provinces.</p>
+    <p>Le Québec perçoit deux taxes (TPS et TVQ) alors que l'Ontario n'en perçoit qu'une (TVH). Voir le <a href="/">calcul des taxes 2026</a> pour le Québec ou le <a href="/calcul-taxes-canada/">calcul des taxes au Canada</a> pour les autres provinces.</p>
     <h2>Remise de la part ontarienne</h2>
     <p>Sur certains articles, l'Ontario ne perçoit pas sa part de 8&nbsp;% et seul 5&nbsp;% s'applique&nbsp;: vêtements et chaussures pour enfants, couches, sièges d'auto pour enfants, livres imprimés, journaux et repas ou boissons de 4&nbsp;$ ou moins. L'épicerie de base et les médicaments sur ordonnance ne sont pas taxés.</p>
   </section>`
@@ -2360,7 +2367,7 @@ pages.push({
   <section class="content" aria-labelledby="tps-table">
     <h2 id="tps-table">TPS sur les montants courants (5&nbsp;%)</h2>
 ${flatAddTable("fr", 0.05, "TPS 5&nbsp;%", ONE_TAX_AMOUNTS)}
-    <p>Le total de ce tableau ne comprend que la TPS. Au Québec, ajoutez la TVQ ou utilisez le <a href="/">calcul TPS TVQ</a> pour le total réel.</p>
+    <p>Le total de ce tableau ne comprend que la TPS. Au Québec, ajoutez la TVQ ou utilisez le <a href="/">calculateur de taxes</a> pour le total réel.</p>
     <h2>TPS incluse dans un prix taxes incluses (Québec)</h2>
 ${inclTaxTable("tps")}
     <h2>Formules de la TPS</h2>
@@ -2404,7 +2411,7 @@ pages.push({
   <section class="content" aria-labelledby="tvq-table">
     <h2 id="tvq-table">TVQ sur les montants courants (9,975&nbsp;%)</h2>
 ${flatAddTable("fr", 0.09975, "TVQ 9,975&nbsp;%", ONE_TAX_AMOUNTS)}
-    <p>Le total de ce tableau ne comprend que la TVQ. Ajoutez la TPS de 5&nbsp;%, ou utilisez le <a href="/">calcul TPS TVQ</a> pour le montant réel à payer.</p>
+    <p>Le total de ce tableau ne comprend que la TVQ. Ajoutez la TPS de 5&nbsp;%, ou utilisez le <a href="/">calculateur de taxes</a> pour le montant réel à payer.</p>
     <h2>TVQ incluse dans un prix taxes incluses</h2>
 ${inclTaxTable("tvq")}
     <h2>Formules de la TVQ</h2>
@@ -2886,7 +2893,7 @@ Raccourci&nbsp;:&nbsp;Total&nbsp;=&nbsp;montant&nbsp;×&nbsp;1,14975</div>
       <li><strong>Arrondir trop tôt.</strong> Calculez chaque taxe, puis arrondissez le résultat final au cent.</li>
     </ul>
     <h2>Quand utiliser la calculatrice</h2>
-    <p>Pour une facture, un devis ou une dépense, la <a href="/">calculatrice TPS TVQ</a> évite les erreurs d'arrondi. Si votre prix inclut déjà les taxes, utilisez plutôt le <a href="/calcul-taxe-inverse-quebec/">calcul de taxe inverse</a>. Pour les taux à jour, voyez les <a href="/taux-tps-tvq-quebec/">taux TPS TVQ au Québec</a>.</p>`,
+    <p>Pour une facture, un devis ou une dépense, le <a href="/">calculateur de taxes</a> évite les erreurs d'arrondi. Si votre prix inclut déjà les taxes, utilisez plutôt le <a href="/calcul-taxe-inverse-quebec/">calcul de taxe inverse</a>. Pour les taux à jour, voyez les <a href="/taux-tps-tvq-quebec/">taux TPS TVQ au Québec</a>.</p>`,
     faqs: [
       { q: "Quel est le taux combiné de la TPS et de la TVQ?", a: "Le taux combiné est de 14,975 %&nbsp;: 5 % de TPS plus 9,975 % de TVQ, sur la plupart des produits et services taxables." },
       { q: "Comment calculer rapidement le total avec taxes?", a: "Multipliez le montant avant taxes par 1,14975. Par exemple, 100 $ × 1,14975 = 114,98 $." },
@@ -2985,7 +2992,7 @@ TVQ&nbsp;=&nbsp;montant avant taxes&nbsp;×&nbsp;0,09975</div>
     </table>
     <h2>Ce qui n'a pas changé en 2026</h2>
     <p>La TVQ est passée à 9,975&nbsp;% en 2013 et la TPS est à 5&nbsp;% depuis 2008. Aucun changement de taux n'est entré en vigueur pour 2026. Certains produits (par exemple plusieurs aliments de base) sont détaxés ou exonérés et ne portent pas ces taxes.</p>
-    <p>Pour calculer un montant précis, utilisez la <a href="/">calculatrice TPS TVQ</a> ou la page des <a href="/taux-tps-tvq-quebec/">taux TPS TVQ au Québec</a>. Pour l'an prochain, voyez le <a href="/taxe-quebec-2027/">calcul des taxes au Québec en 2027</a>.</p>`,
+    <p>Pour calculer un montant précis, utilisez le <a href="/">calcul des taxes 2026</a> ou la page des <a href="/taux-tps-tvq-quebec/">taux TPS TVQ au Québec</a>. Pour l'an prochain, voyez le <a href="/taxe-quebec-2027/">calcul des taxes au Québec en 2027</a>.</p>`,
     faqs: [
       { q: "Quel est le taux de taxe au Québec en 2026?", a: "5 % de TPS et 9,975 % de TVQ, soit un taux combiné de 14,975 % sur la plupart des biens et services taxables." },
       { q: "Les taux de taxes ont-ils changé en 2026?", a: "Non. La TPS reste à 5 % et la TVQ à 9,975 %, des taux inchangés depuis 2013." },
@@ -3278,7 +3285,7 @@ Total facturé&nbsp;=&nbsp;honoraires&nbsp;×&nbsp;1,14975</div>
     </table>
     <h2>4. Remettre les taxes</h2>
     <p>Les taxes que vous percevez ne vous appartiennent pas&nbsp;: vous les remettez à Revenu Québec selon la fréquence de vos déclarations. Vous pouvez en déduire les taxes payées sur vos achats d'entreprise (<a href="/recuperer-tps-tvq-cti-rti/">crédits de taxe CTI et RTI</a>), ou choisir la <a href="/methode-rapide-tps-tvq/">méthode rapide</a>&nbsp;: un taux fixe de 3,6&nbsp;% (TPS) et de 6,6&nbsp;% (TVQ) sur vos ventes de services taxes comprises. Elle n'est pas offerte aux services comptables, juridiques ou de tenue de livres.</p>
-    <p>Pour bâtir une facture complète, voyez <a href="/calcul-taxes-facture-quebec/">comment calculer les taxes sur une facture</a>. Pour ajouter rapidement les taxes, utilisez la <a href="/">calculatrice TPS TVQ</a>.</p>
+    <p>Pour bâtir une facture complète, voyez <a href="/calcul-taxes-facture-quebec/">comment calculer les taxes sur une facture</a>. Pour ajouter rapidement les taxes, utilisez le <a href="/">calculateur de taxes</a>.</p>
     <p class="disclaimer">Information générale seulement, et non un avis fiscal ou comptable. Consultez Revenu Québec ou un professionnel pour votre situation.</p>`,
     faqs: [
       { q: "Un travailleur autonome doit-il charger la TPS/TVQ?", a: "Oui, dès qu'il est inscrit. L'inscription est obligatoire au-delà de 30 000 $ de revenus taxables sur quatre trimestres consécutifs." },
@@ -3353,12 +3360,12 @@ Total facturé&nbsp;=&nbsp;honoraires&nbsp;×&nbsp;1,14975</div>
     url: "/taxes-incluses-vs-taxes-en-sus/",
     pair: ["/taxes-incluses-vs-taxes-en-sus/", "/plus-tax-quebec/"],
     short: "Taxes en sus : veut dire quoi?",
-    title: "Taxes en sus veut dire quoi? Prix réel à payer + tableau 2026",
+    title: "Taxes en sus : ça veut dire quoi ? (exemple calculé 2026)",
     desc: "Taxes en sus = taxes en plus : le prix affiché n'inclut pas la TPS ni la TVQ. Voyez combien vous paierez vraiment, la différence avec « taxes incluses » et le tableau de 10 $ à 1 000 $.",
     h1: "Taxes en sus : qu'est-ce que ça veut dire?",
-    intro: "Taxes en sus ou taxes incluses : deux façons d'afficher un prix, un seul total réel.",
+    intro: `Taxes en sus veut dire que le prix affiché n'inclut pas la TPS ni la TVQ&nbsp;: elles s'ajoutent à la caisse. Exemple&nbsp;: 100&nbsp;$ + taxes = <b>${money(addTax(100).total, "fr")}</b> (TPS ${money(addTax(100).g, "fr")} + TVQ ${money(addTax(100).q, "fr")}).`,
     datePublished: "2026-06-15",
-    dateModified: "2026-11-30",
+    dateModified: "2026-12-02",
     answer:
       "<p><strong>Taxes en sus</strong> veut dire <strong>taxes en plus</strong>&nbsp;: le prix affiché n'inclut pas la TPS ni la TVQ. Au Québec, ajoutez <strong>14,975&nbsp;%</strong>&nbsp;: <strong>100&nbsp;$ taxes en sus = 114,98&nbsp;$</strong> à payer. À l'inverse, un prix <strong>taxes incluses</strong> est déjà le total final (100&nbsp;$ taxes incluses = 86,98&nbsp;$ avant taxes).</p>",
     facts: [
@@ -3372,7 +3379,7 @@ Total facturé&nbsp;=&nbsp;honoraires&nbsp;×&nbsp;1,14975</div>
     sections: `    <h2>Que veut dire « taxes en sus »?</h2>
     <p>« En sus » est une expression qui veut dire « en plus » ou « en supplément ». « Taxes en sus » (parfois écrit « + taxes », « plus taxes » ou « tx en sus ») veut donc dire que le prix affiché n'inclut pas la TPS ni la TVQ&nbsp;: elles s'ajoutent au moment de payer. C'est l'affichage habituel dans les commerces&nbsp;: le 100&nbsp;$ sur l'étiquette devient 114,98&nbsp;$ à la caisse.</p>
     <p>En anglais, on dit «&nbsp;plus tax&nbsp;» ou «&nbsp;tax extra&nbsp;».</p>
-    <h2>Prix taxes en sus : combien à payer?</h2>
+    <h2>Montant avec taxes : combien à payer pour un prix taxes en sus?</h2>
     <p>Total à payer pour un prix affiché taxes en sus au Québec (TPS 5&nbsp;% + TVQ 9,975&nbsp;%, arrondies au cent)&nbsp;:</p>
 ${addTable("fr", [1, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 5000])}
     <h2>Taxes incluses</h2>
@@ -3392,14 +3399,14 @@ Taxes incluses → avant taxes&nbsp;:&nbsp;prix&nbsp;÷&nbsp;1,14975</div>
     <h2>Prix taxes incluses : combien avant taxes?</h2>
 ${removeTable("fr", [10, 20, 50, 100, 200, 500, 1000])}
     <h2>Pourquoi ça compte</h2>
-    <p>Comparer un prix taxes en sus à un prix taxes incluses sans conversion fausse la comparaison. Ramenez toujours les deux à la même base. Pour ajouter les taxes, utilisez la <a href="/">calculatrice TPS TVQ</a>&nbsp;; pour les retirer, le <a href="/calcul-taxe-inverse-quebec/">calcul de taxe inverse</a>.</p>`,
+    <p>Comparer un prix taxes en sus à un prix taxes incluses sans conversion fausse la comparaison. Ramenez toujours les deux à la même base. Pour ajouter les taxes, utilisez le <a href="/">calculateur de taxes</a>&nbsp;; pour les retirer, le <a href="/calcul-taxe-inverse-quebec/">calcul de taxe inverse</a>.</p>`,
     faqs: [
-      { q: "Que veut dire « taxes en sus »?", a: "Que le prix affiché ne comprend pas les taxes. Il faut ajouter 14,975 % (TPS + TVQ) pour obtenir le total à payer." },
-      { q: "Taxe en sus veut dire quoi?", a: "« En sus » veut dire « en plus ». Un prix taxe en sus est un prix avant taxes&nbsp;: la TPS (5 %) et la TVQ (9,975 %) s'ajoutent à la caisse. 50&nbsp;$ taxes en sus = 57,49&nbsp;$ à payer." },
+      { q: "Taxe en sus veut dire quoi&nbsp;?", a: "« En sus » veut dire « en plus ». Un prix taxe en sus est un prix avant taxes&nbsp;: la TPS (5 %) et la TVQ (9,975 %) s'ajoutent à la caisse. 50&nbsp;$ taxes en sus = 57,49&nbsp;$ à payer." },
+      { q: "Montant avec taxes&nbsp;: comment le calculer&nbsp;?", a: "Montant avec taxes = prix taxes en sus × 1,14975. Exemple&nbsp;: 100&nbsp;$ + taxes = 114,98&nbsp;$ (TPS 5,00&nbsp;$ + TVQ 9,98&nbsp;$)&nbsp;; 39,99&nbsp;$ + taxes = 45,98&nbsp;$." },
+      { q: "Taxes incluses ou en sus&nbsp;: quelle différence&nbsp;?", a: "Taxes en sus&nbsp;: le prix affiché est avant taxes, on ajoute 14,975&nbsp;% à la caisse (100&nbsp;$ → 114,98&nbsp;$). Taxes incluses&nbsp;: le prix affiché est déjà le total à payer (100&nbsp;$ taxes incluses = 86,98&nbsp;$ avant taxes + 13,02&nbsp;$ de taxes)." },
       { q: "Comment calculer un prix taxes en sus?", a: "Multipliez le prix par 1,14975. Exemple&nbsp;: 200&nbsp;$ taxes en sus × 1,14975 = 229,95&nbsp;$, dont 10,00&nbsp;$ de TPS et 19,95&nbsp;$ de TVQ." },
       { q: "Quelle est la différence entre « + taxes » et « taxes en sus »?", a: "Aucune. « + taxes », « plus taxes », « tx en sus » et « taxes en sus » veulent tous dire que les taxes ne sont pas comprises dans le prix affiché." },
-      { q: "Comment trouver le montant avant taxes d'un prix taxes incluses?", a: "Divisez le prix taxes incluses par 1,14975. Le résultat est le montant avant taxes." },
-      { q: "Un prix taxes incluses change-t-il à la caisse?", a: "Non. Un prix taxes incluses est déjà le montant final à payer, sans ajout à la caisse." }
+      { q: "Comment trouver le montant avant taxes d'un prix taxes incluses?", a: "Divisez le prix taxes incluses par 1,14975. Le résultat est le montant avant taxes." }
     ]
   },
 
