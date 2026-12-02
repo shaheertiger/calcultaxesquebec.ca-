@@ -1,5 +1,5 @@
 /* Calcul Taxes Québec — service worker (offline-ready, cache-first for assets) */
-const CACHE = "ctq-v12";
+const CACHE = "ctq-v13";
 const ASSETS = [
   "/",
   "/calcul-taxe-inverse-quebec/",
@@ -32,6 +32,8 @@ const ASSETS = [
   "/assets/js/canada.js",
   "/assets/js/rapide.js",
   "/assets/js/pourboire.js",
+  "/assets/js/dates.js",
+  "/assets/js/ferie.js",
   "/manifest.webmanifest",
   "/favicon.svg",
   "/icons/icon-192.png",

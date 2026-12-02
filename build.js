@@ -12,6 +12,17 @@ const SITE = "https://www.calcultaxesquebec.ca";
 const UPDATED_YEAR = "2026";
 const BUILD_DATE = "2026-11-17"; // default lastmod; set `modified` on a page (or `dateModified` on a post) when only it changes
 const DATE_PUBLISHED = "2026-01-01";
+/* Dec 2 2026 (Batch 1): pages whose content changed get this lastmod; nothing else moves (see docs/batch1-2026-12-02.md). */
+const DEC2 = "2026-12-02";
+const TOUCHED_DEC2 = new Set([
+  "/", "/calcul-taxe-inverse-quebec/", "/quebec-tax-calculator/", "/taxes-incluses-vs-taxes-en-sus/",
+  "/calcul-salaire-net-quebec/", "/calcul-tps-quebec/", "/calcul-tvq-quebec/", "/comment-calculer-tps-tvq-quebec/",
+  "/taxe-quebec-2026/", "/tps-tvq-travailleur-autonome/", "/calcul-rabais-taxes-quebec/",
+  "/what-is-the-tax-in-quebec/", "/montreal-sales-tax/", "/quebec-hst-pst/", "/plus-tax-quebec/",
+  "/tranches-imposition-quebec/", "/quebec-tax-brackets/", "/taxes-achats-en-ligne-quebec/",
+  "/quebec-income-tax-calculator/", "/quebec-welcome-tax-calculator/", "/quebec-paycheck-calculator/", "/quebec-tax-rate/",
+  "/tps-tvq-calculator/", "/gst-calculator/", "/hst-calculator/", "/gst-pst-calculator/"
+]);
 
 /* Bing Webmaster Tools site verification (content of the msvalidate.01 meta).
  * Paste the code from Bing Webmaster Tools > Settings > Verify ownership.
@@ -33,6 +44,9 @@ const NAV = {
     { href: "/calcul-salaire-net-quebec/", label: "Salaire net" },
     { href: "/calcul-taxe-de-bienvenue-quebec/", label: "Taxe de bienvenue" },
     { href: "/taux-tps-tvq-quebec/", label: "Taux TPS TVQ" },
+    { href: "/salaire-quebec/", label: "Salaires" },
+    { href: "/dates-versement-2026-quebec/", label: "Dates de versement" },
+    { href: "/jours-feries-quebec-2026/", label: "Jours fériés" },
     { href: "/blog/", label: "Blogue" },
     { href: "/quebec-tax-calculator/", label: "English" }
   ],
@@ -41,6 +55,8 @@ const NAV = {
     { href: "/reverse-tax-calculator-quebec/", label: "Reverse tax" },
     { href: "/quebec-income-tax-calculator/", label: "Income tax" },
     { href: "/quebec-welcome-tax-calculator/", label: "Welcome tax" },
+    { href: "/quebec-payment-dates-2026/", label: "Payment dates" },
+    { href: "/quebec-statutory-holidays-2026/", label: "Holidays" },
     { href: "/", label: "Français" }
   ]
 };
@@ -176,6 +192,9 @@ function salaryCard(lang, opts = {}) {
   const freq = opts.freq || "year";
   const sel = (v) => (v === freq ? " selected" : "");
   const z = fmtZero(lang);
+  /* opts.prefill: annual gross solved in the static HTML (salary.js recomputes the same on load). */
+  const P = opts.prefill ? require("./assets/js/salary.js").computeNet(opts.prefill) : null;
+  const o = (k) => (P ? (k === "gross" ? money(r2(P[k]), lang) : "−" + money(r2(P[k]), lang)) : z);
   const L = fr
     ? {
         label: "Salaire brut", placeholder: "0,00", per: "Période de paie",
@@ -193,12 +212,12 @@ function salaryCard(lang, opts = {}) {
         ded: "Total deductions", rate: "Effective tax rate", copy: "Copy result", clear: "Clear",
         note: "Estimate for a single salaried Quebec resident (basic credits, 2026 rates). For guidance only."
       };
-  return `<div class="card calc salary" data-salary${opts.main === "biweek" ? ' data-sal-main="biweek"' : ""}>
+  return `<!--tool--><div class="card calc salary" data-salary${opts.main === "biweek" ? ' data-sal-main="biweek"' : ""}>
     <div class="field">
       <label for="salary">${L.label}</label>
       <div class="input-money">
         <input id="salary" data-sal-input type="text" inputmode="decimal" autocomplete="off"
-               enterkeyhint="done" placeholder="${L.placeholder}">
+               enterkeyhint="done" placeholder="${L.placeholder}"${P ? ` value="${opts.prefill}"` : ""}>
         <span class="cur" aria-hidden="true">$</span>
       </div>
       <div class="freq">
@@ -217,17 +236,17 @@ function salaryCard(lang, opts = {}) {
     <div class="result" aria-live="polite">
       <div class="total-box">
         <span class="lbl">${opts.main === "biweek" ? (fr ? "Paie nette aux 2 semaines" : "Net pay every 2 weeks") : L.net}</span>
-        <span class="amt" data-sal-out="net">${z}</span>
+        <span class="amt" data-sal-out="net">${P ? money(r2(P.net), lang) : z}</span>
         <span class="sub" data-sal-out="netperiod"></span>
       </div>
       <div class="breakdown">
-        <div class="row"><span class="k">${L.gross}</span><span class="v" data-sal-out="gross">${z}</span></div>
-        <div class="row"><span class="k">${L.fed}</span><span class="v" data-sal-out="fed">${z}</span></div>
-        <div class="row"><span class="k">${L.qc}</span><span class="v" data-sal-out="qc">${z}</span></div>
-        <div class="row"><span class="k">${L.qpp}</span><span class="v" data-sal-out="qpp">${z}</span></div>
-        <div class="row"><span class="k">${L.ei}</span><span class="v" data-sal-out="ei">${z}</span></div>
-        <div class="row"><span class="k">${L.qpip}</span><span class="v" data-sal-out="qpip">${z}</span></div>
-        <div class="row total"><span class="k">${L.ded}</span><span class="v" data-sal-out="deductions">${z}</span></div>
+        <div class="row"><span class="k">${L.gross}</span><span class="v" data-sal-out="gross">${o("gross")}</span></div>
+        <div class="row"><span class="k">${L.fed}</span><span class="v" data-sal-out="fed">${o("fed")}</span></div>
+        <div class="row"><span class="k">${L.qc}</span><span class="v" data-sal-out="qc">${o("qc")}</span></div>
+        <div class="row"><span class="k">${L.qpp}</span><span class="v" data-sal-out="qpp">${o("qpp")}</span></div>
+        <div class="row"><span class="k">${L.ei}</span><span class="v" data-sal-out="ei">${o("ei")}</span></div>
+        <div class="row"><span class="k">${L.qpip}</span><span class="v" data-sal-out="qpip">${o("qpip")}</span></div>
+        <div class="row total"><span class="k">${L.ded}</span><span class="v" data-sal-out="deductions">${o("deductions")}</span></div>
       </div>
       <div class="rate-row"><span>${L.rate}</span><b data-sal-out="rate">0&nbsp;%</b></div>
       <div class="actions">
@@ -236,7 +255,7 @@ function salaryCard(lang, opts = {}) {
       </div>
       <p class="note">${L.note}</p>
     </div>
-  </div>`;
+  </div><!--/tool-->`;
 }
 
 function breadcrumbs(lang, items) {
@@ -286,9 +305,12 @@ function internalLinks(lang, currentPath) {
     { href: "/calcul-taxes-canada/", label: "Calcul taxes Canada", sub: "TPS, TVH, TVP par province" },
     { href: "/calcul-taxes-ontario/", label: "Calcul taxes Ontario", sub: "TVH 13 %" },
     { href: "/methode-rapide-tps-tvq/", label: "Méthode rapide TPS TVQ", sub: "TPS et TVQ à remettre" },
+    { href: "/salaire-quebec/", label: "Salaires au Québec 2026", sub: "Brut et net par métier" },
+    { href: "/dates-versement-2026-quebec/", label: "Dates de versement 2026", sub: "RRQ, crédit TPS, allocations, PSV" },
+    { href: "/jours-feries-quebec-2026/", label: "Jours fériés 2026", sub: "Liste + calcul de l'indemnité" },
     { href: "/quebec-tax-calculator/", label: "Quebec Tax Calculator", sub: "Version anglaise" }
   ] : [
-    { href: "/quebec-tax-calculator/", label: "Quebec Sales Tax Calculator", sub: "Add GST and QST" },
+    { href: "/quebec-tax-calculator/", label: "Quebec sales tax calculator", sub: "Add GST and QST, 2026" },
     { href: "/reverse-tax-calculator-quebec/", label: "Reverse tax calculator Quebec: remove GST + QST (÷ 1.14975)", sub: "Amount before tax from a tax-included price" },
     { href: "/quebec-income-tax-calculator/", label: "Quebec Income Tax Calculator", sub: "Salary after tax, 2026" },
     { href: "/quebec-paycheck-calculator/", label: "Quebec Paycheck Calculator", sub: "Take-home pay every 2 weeks" },
@@ -305,6 +327,8 @@ function internalLinks(lang, currentPath) {
     { href: "/hst-calculator/", label: "HST Calculator", sub: "13%, 14% and 15% HST" },
     { href: "/gst-pst-calculator/", label: "GST PST Calculator", sub: "BC, Saskatchewan, Manitoba" },
     { href: "/quebec-welcome-tax-calculator/", label: "Quebec Welcome Tax Calculator", sub: "Land transfer tax, 2026 brackets" },
+    { href: "/quebec-payment-dates-2026/", label: "Quebec Payment Dates 2026", sub: "QPP pension, OAS, GST credit, CCB" },
+    { href: "/quebec-statutory-holidays-2026/", label: "Quebec Statutory Holidays 2026", sub: "List + holiday pay calculator" },
     { href: "/", label: "Calcul taxes Québec", sub: "Version française" }
   ]).map((l) => ({ ...l, subFr: l.sub, subEn: l.sub }))
   .filter((l) => l.href !== currentPath);
@@ -966,6 +990,8 @@ pages.push({
     { q: "Calcul TPS TVQ inversé 2026&nbsp;: comment séparer la TPS et la TVQ&nbsp;?", a: `Divisez le prix par 1,14975 en une seule fois, puis calculez 5&nbsp;% (TPS) et 9,975&nbsp;% (TVQ) du résultat. Sur 100&nbsp;$ taxes incluses&nbsp;: ${fr$(INV100.base)} avant taxes, ${fr$(INV100.g)} de TPS et ${fr$(INV100.q)} de TVQ.` },
     { q: "Taxe inversé 2026&nbsp;: les taux ont-ils changé&nbsp;?", a: "Non. En 2026, la TPS est toujours de 5&nbsp;% et la TVQ de 9,975&nbsp;%, comme en 2025&nbsp;: le diviseur reste 1,14975 (total ÷ 1,14975 = montant avant taxes)." },
     { q: "Quel pourcentage de taxes est inclus dans un prix au Québec?", a: "Environ 13,02&nbsp;% d'un prix taxes incluses est constitué de taxes (14,975 ÷ 114,975). Retirer 14,975&nbsp;% du total est une erreur courante&nbsp;: on obtient un montant trop bas." },
+    { q: "TPS TVQ inversé : comment ça marche?", a: `Le calcul TPS TVQ inversé part du total taxes incluses&nbsp;: divisez-le par 1,14975 pour le montant avant taxes, puis prenez 5&nbsp;% (TPS) et 9,975&nbsp;% (TVQ) de ce montant. 57,49&nbsp;$ → ${fr$(removeTax(57.49).base)} avant taxes, TPS ${fr$(removeTax(57.49).g)}, TVQ ${fr$(removeTax(57.49).q)}.` },
+    { q: "Comment trouver le montant avant taxes sur un reçu?", a: `Divisez le total du reçu par 1,14975. Sur un reçu de 287,44&nbsp;$, le montant avant taxes est de ${fr$(removeTax(287.44).base)}; la TPS (${fr$(removeTax(287.44).g)}) et la TVQ (${fr$(removeTax(287.44).q)}) figurent souvent déjà sur le reçu.` },
     { q: "Pourquoi mon calcul inversé diffère-t-il d'un cent?", a: "Les taxes de la facture d'origine ont été arrondies au cent. En repartant du total, le montant avant taxes peut donc différer d'un ou deux cents du prix affiché en magasin." }
   ],
   body:
@@ -1021,49 +1047,87 @@ TVQ incluse = montant avant taxes × 9,975&nbsp;%</div>
   </section>`
 });
 
-// 4. /quebec-tax-calculator/ (EN)
+// 4. /quebec-tax-calculator/ (EN) — THE English sales-tax page (Dec 2 2026: strengthened, no second EN sales-tax page)
+// Semrush CA (2026-12-02): quebec sales tax calculator 5,400 (KD 14), quebec tax sales calculator 720, sale tax calculator
+// quebec 390, sales tax quebec calculator 260, quebec gst calculator 210, quebec sales tax calculator 2026 210,
+// gst qst quebec calculator 170, sales tax in quebec calculator 170, what is tvq in quebec 170, what is the tps and tvq 140.
+const EN_EX = [addTax(49.99), addTax(1250), removeTax(57.49), removeTax(229.95)];
 pages.push({
   url: "/quebec-tax-calculator/",
-  modified: "2026-11-19",
+  modified: "2026-12-02",
   out: "quebec-tax-calculator/index.html",
   lang: "en",
   mode: "add",
-  title: "Quebec Sales Tax Calculator 2026 | GST QST Calculator (14.975%)",
-  desc: "GST QST calculator for Quebec: 5% GST + 9.975% QST = 14.975% in 2026. $100 before tax = $114.98. Add or remove Quebec sales tax and see the GST and QST separately.",
-  h1: "Quebec Sales Tax Calculator (GST + QST)",
-  intro:
-    "Enter an amount and instantly calculate Quebec GST, QST, and the total with tax. Simple, fast, and made for Quebec.",
+  calcOpts: { id: "calculator" },
+  title: "Quebec Sales Tax Calculator 2026 (GST 5% + QST 9.975%)",
+  desc: "Quebec sales tax calculator 2026: 5% GST + 9.975% QST = 14.975%, so $100 becomes $114.98. Add or remove tax, see GST and QST separately, plus a $10–$1,000 table.",
+  h1: "Quebec Sales Tax Calculator (GST + QST) 2026",
+  intro: "Quebec sales tax is 14.975%: 5% GST plus 9.975% QST, so $100 becomes $114.98. Type an amount below; switch to “Remove tax” if your price already includes tax.",
   crumbs: [{ name: "Home", href: "/quebec-tax-calculator/" }],
-  faqs: FAQ_EN.concat([
-    { q: "How much is tax on $100 in Quebec?", a: "On $100 before tax, the GST is $5.00 and the QST is $9.98, so you pay $14.98 in tax and $114.98 in total." },
-    { q: "Is Quebec sales tax 15%?", a: "Almost: the combined rate is 14.975%, not 15%. Multiply the price by 1.14975 to get the total." },
-    { q: "What is not taxed in Quebec?", a: "Basic groceries, prescription drugs, most residential rent and some health and education services are zero-rated or exempt. Prepared meals, alcohol, soft drinks and snacks are taxable." }
-  ]),
+  featureList: ["Add GST and QST (forward)", "Remove GST and QST (reverse)", "GST and QST shown separately", "Rounded to the cent like a receipt"],
+  faqs: [
+    { q: "How does the Quebec sales tax calculator work?", a: "It multiplies your amount by 5% for the GST and by 9.975% for the QST, rounds each tax to the cent and adds them: $100 → $5.00 GST + $9.98 QST = $114.98. In “Remove tax” mode it divides a tax-included total by 1.14975 instead." },
+    { q: "What is the Quebec sales tax rate in 2026?", a: "14.975% in 2026: the 5% federal GST plus the 9.975% Quebec QST, the same rates as in 2025. Multiply a price by 1.14975 to get the total." },
+    { q: "What is TVQ in Quebec?", a: "TVQ is the French name of the QST: <i lang=\"fr\">taxe de vente du Québec</i>, Quebec's 9.975% provincial sales tax. On a $100 purchase the TVQ is $9.98." },
+    { q: "What are the TPS and TVQ in Quebec?", a: "TPS and TVQ are the French names of the GST and the QST. TPS (<i lang=\"fr\">taxe sur les produits et services</i>) is the 5% federal tax; TVQ (<i lang=\"fr\">taxe de vente du Québec</i>) is the 9.975% provincial tax. Together they make 14.975%." },
+    { q: "Is there a Quebec GST calculator for the GST only?", a: "Yes: the GST line in the calculator above shows the 5% GST alone ($100 → $5.00). For a GST-only province such as Alberta, use the <a href=\"/gst-calculator/\">GST calculator</a>." },
+    { q: "How do I use a GST QST Quebec calculator to remove tax?", a: `Click “Remove tax” and type the total. The calculator divides it by 1.14975: $57.49 → ${money(EN_EX[2].base, "en")} before tax, with ${money(EN_EX[2].g, "en")} GST and ${money(EN_EX[2].q, "en")} QST included.` },
+    { q: "How much is tax on $100 in Quebec?", a: "$14.98: $5.00 of GST and $9.98 of QST, for a total of $114.98." },
+    { q: "Is Quebec sales tax 15%?", a: "No, it is 14.975%. Using 15% overstates the tax by 2.5 cents per $100: $1,000 at 15% gives $1,150.00 instead of the correct $1,149.75." },
+    { q: "Is the QST charged on top of the GST?", a: "No. Since 2013 the QST is calculated on the price before tax, not on the price plus GST, which is why the two rates simply add up to 14.975%." },
+    { q: "What is not taxed in Quebec?", a: "Basic groceries, prescription drugs, most residential rent and many health and education services are zero-rated or exempt. Prepared meals, alcohol, soft drinks and snacks are taxable." }
+  ],
   body:
-    quickAnswer("en", "<p>Quebec adds <b>5% GST</b> and <b>9.975% QST</b> to the price before tax: <b>14.975%</b> in total. Multiply by 1.14975: $100 becomes $114.98. To remove tax, divide by 1.14975.</p>") +
+    quickAnswer("en", `<p><b>Price with tax = price × 1.14975.</b> GST = price × 5%, QST = price × 9.975%, each rounded to the cent. $100 → <b>$114.98</b>; ${money(EN_EX[0].base, "en")} → <b>${money(EN_EX[0].total, "en")}</b>. To go backwards, divide by 1.14975.</p><p lang="fr">Version française&nbsp;: <a href="/" hreflang="fr-CA">calcul des taxes 2026 au Québec</a>.</p>`) +
     TRUST_EN +
     `
   <section class="content" aria-labelledby="entable-title">
-    <h2 id="entable-title">How much tax on $10, $100 or $1,000 in Quebec?</h2>
-${addTable("en", [1, 5, 10, 20, 25, 50, 75, 100, 200, 250, 500, 1000, 2000, 5000, 10000])}
-  </section>` +
-    `
-  <section class="content" aria-labelledby="how-en">
-    <h2 id="how-en">How to calculate Quebec sales tax</h2>
-    <p>To add tax, multiply the amount before tax by 5% for the GST and by 9.975% for the QST, then add both to the original amount. To remove tax, divide the tax-included total by 1.14975 to find the amount before tax.</p>
-    <h3>Example on $100</h3>
-    <p>On $100.00: the GST is $5.00, the QST is $9.98, and the total with tax is $114.98.</p>
-    <h2>Add or remove tax</h2>
-    <p>Choose “Add tax” to start from a price before tax. Choose “Remove tax” if your price already includes GST and QST. The QST is calculated on the price before taxes, not on the GST.</p>
-    <h2>GST QST calculator: each tax separately</h2>
+    <h2 id="entable-title">Quebec sales tax table: $10 to $1,000 with tax</h2>
+    <p>Each amount with its GST, QST and total, rounded to the cent the way a cash register does (2026 rates):</p>
+${addTable("en", [10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000])}
+    <p>Have a tax-included price instead? This is the same table read backwards:</p>
+${removeTable("en", [10, 20, 50, 100, 114.98, 200, 500, 1000])}
+  </section>
+  <section class="content" aria-labelledby="tpstvq-title">
+    <h2 id="tpstvq-title">What Are TPS and TVQ in Quebec?</h2>
+    <p>Quebec receipts are printed in French, so the two sales taxes appear under their French names:</p>
+    <table class="data-table">
+      <thead><tr><th>On the receipt</th><th>In English</th><th>Rate</th><th>Level</th></tr></thead>
+      <tbody>
+        <tr><td><b>TPS</b> (taxe sur les produits et services)</td><td>GST, Goods and Services Tax</td><td>5%</td><td>Federal</td></tr>
+        <tr><td><b>TVQ</b> (taxe de vente du Québec)</td><td>QST, Quebec Sales Tax</td><td>9.975%</td><td>Provincial</td></tr>
+        <tr><td>TPS + TVQ</td><td>Combined sales tax</td><td><b>14.975%</b></td><td></td></tr>
+      </tbody>
+    </table>
+    <p>Unlike Ontario or the Atlantic provinces, Quebec never merged the two into an HST. Both taxes are applied to the same price before tax, and in Quebec Revenu Québec administers both for most businesses. A registered business prints its GST number (ending in RT) and its QST number (ending in TQ) on the receipt. More background: <a href="/what-is-the-tax-in-quebec/">what is the tax in Quebec?</a> and <a href="/quebec-hst-pst/">does Quebec have HST or PST?</a></p>
+    <p class="note">Rates checked 2026-12-02 against <a href="https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/" rel="noopener">Revenu Québec (GST/HST and QST)</a> and the <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html" rel="noopener">Canada Revenue Agency GST/HST rates</a>.</p>
+  </section>
+  <section class="content" aria-labelledby="hand-title">
+    <h2 id="hand-title">How to Calculate Quebec Sales Tax by Hand</h2>
+    <p>You need three multiplications and one addition. Worked example on a $1,250 laptop:</p>
+    <ol>
+      <li>GST: $1,250.00 × 0.05 = <b>${money(EN_EX[1].g, "en")}</b></li>
+      <li>QST: $1,250.00 × 0.09975 = $124.6875, rounded to the cent: <b>${money(EN_EX[1].q, "en")}</b></li>
+      <li>Total: $1,250.00 + ${money(EN_EX[1].g, "en")} + ${money(EN_EX[1].q, "en")} = <b>${money(EN_EX[1].total, "en")}</b></li>
+    </ol>
+    <div class="formula">Total with tax = price × 1.14975
+Price before tax = total ÷ 1.14975
+Tax only = price × 0.14975</div>
+    <p>Shortcut for mental math: add 10%, then half of that 10% again (15%), then take off a quarter of a cent per dollar. On $80: $8 + $4 = $12, minus $0.02 = $11.98 of tax, so <b>$91.98</b>.</p>
+    <p>Going backwards, never subtract 14.975% from a total: tax was added to the smaller price, so you must divide. $229.95 ÷ 1.14975 = ${money(EN_EX[3].base, "en")} (GST ${money(EN_EX[3].g, "en")}, QST ${money(EN_EX[3].q, "en")}). The <a href="/reverse-tax-calculator-quebec/">reverse tax calculator</a> has a full table of totals.</p>
+  </section>
+  <section class="content" aria-labelledby="prov-title">
+    <h2 id="prov-title">Quebec vs Ontario vs Other Provinces</h2>
+    <p>Quebec's 14.975% sits near the top of Canadian sales tax rates: higher than Ontario's 13% HST, lower than the 15% HST in New Brunswick, PEI and Newfoundland and Labrador. On a $100 purchase:</p>
+${provinceTable("en")}
     <ul class="benefits">
-      <li>GST = price before tax × 0.05 ($100 → $5.00)</li>
-      <li>QST = price before tax × 0.09975 ($100 → $9.98)</li>
-      <li>GST in a tax-included total = total × 5 ÷ 114.975 (≈ 4.349%)</li>
-      <li>QST in a tax-included total = total × 9.975 ÷ 114.975 (≈ 8.676%)</li>
+      <li>Ontario (13% HST): <a href="/ontario-sales-tax-calculator/">Ontario sales tax calculator</a></li>
+      <li>Atlantic provinces (14% or 15% HST): <a href="/hst-calculator/">HST calculator</a></li>
+      <li>British Columbia, Saskatchewan, Manitoba (GST + PST): <a href="/gst-pst-calculator/">GST PST calculator</a></li>
+      <li>Alberta and the territories (5% GST only): <a href="/gst-calculator/">GST calculator</a></li>
+      <li>Every province in one tool: <a href="/canada-sales-tax-calculator/">Canada sales tax calculator</a></li>
     </ul>
-    <h2>Outside Quebec?</h2>
-    <p>Alberta and the territories charge only the 5% GST: use the <a href="/gst-calculator/">GST calculator</a>. Ontario and the Atlantic provinces charge a single HST of 13% to 15%: use the <a href="/hst-calculator/">HST calculator</a>.</p>
+    <p>Buying online from another province? The seller charges the tax of the province where the item is delivered, so a Quebec address pays 14.975%. Staying in a Montreal hotel adds the 3.5% lodging tax: see <a href="/montreal-sales-tax/">Montreal sales tax</a>.</p>
   </section>`
 });
 
@@ -1279,6 +1343,7 @@ pages.push({
     </ul>
     <h2>What the estimate leaves out</h2>
     <p>It assumes employment income only and basic personal credits. RRSP or pension contributions, taxable benefits, family credits and other income change the result. For official figures, see Revenu Québec and the Canada Revenue Agency.</p>
+    <p>Income tax is separate from the 14.975% sales tax you pay at the till: for prices, use the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>.</p>
   </section>`
 });
 
@@ -1359,6 +1424,7 @@ ${welcomeTable("en", WT_PRICES)}
       <li>Quebec City: 2.5% from $500,000 to $750,000, 3% above</li>
     </ul>
     <p>Sources: Québec.ca (transfer duties), montreal.ca, ville.quebec.qc.ca. Other cities such as Laval may also charge higher rates above $500,000; check with your municipality. In 2027 the brackets rise to $64,400 and $322,600.</p>
+    <p>The welcome tax is not a sales tax: a resale home carries no GST or QST, but a newly built one does. For GST + QST on a price, use the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>.</p>
   </section>`
 });
 
@@ -1393,8 +1459,11 @@ ${bracketTable("fr", QC_BR, "Taux du Québec")}
     <h2>Tranches d'imposition fédérales 2026</h2>
 ${bracketTable("fr", FED_BR, "Taux fédéral")}
     <p>Les résidents du Québec déduisent l'abattement de 16,5&nbsp;% de leur impôt fédéral de base. Le montant personnel de base fédéral (${mInt(TAXP.federal.bpaMax, "fr")}) diminue graduellement entre ${mInt(TAXP.federal.bpaPhaseStart, "fr")} et ${mInt(TAXP.federal.bpaPhaseEnd, "fr")}.</p>
-    <h2>Taux marginal combiné Québec + fédéral (2026)</h2>
+    <h2 id="marginal-fr">Taux marginaux d'imposition 2026 : Québec + fédéral combinés</h2>
+    <p>Le taux marginal est l'impôt payé sur le prochain dollar gagné. Au Québec, il va de <b>${pct(combinedBands()[0].total, "fr")}</b> à <b>${pct(TOP_COMBINED, "fr")}</b> en 2026 (impôt fédéral après l'abattement de 16,5&nbsp;% + impôt du Québec)&nbsp;:</p>
 ${combinedTable("fr")}
+    <p>Exemple&nbsp;: à 60&nbsp;000&nbsp;$ de revenu imposable, le taux marginal est de ${pct(combinedRate(60000), "fr")}&nbsp;: une augmentation de 1&nbsp;000&nbsp;$ laisse environ ${mInt(1000 * (1 - combinedRate(60000)), "fr")} après impôt (avant RRQ, AE et RQAP). Le taux marginal n'est pas le taux moyen&nbsp;: chaque tranche n'est imposée qu'à son propre taux.</p>
+    <p class="note">Sources, vérifiées le 2 décembre 2026&nbsp;: <a href="https://www.canada.ca/fr/agence-revenu/services/impot/particuliers/foire-questions-particuliers/taux-impot-canadiens-particuliers-annee-courante-annees-passees.html" rel="noopener">ARC, taux d'impôt fédéraux 2026</a>; <a href="https://www.canada.ca/fr/ministere-finances/programmes/transferts-federaux/abattement-quebec.html" rel="noopener">Finances Canada, abattement du Québec (16,5&nbsp;%)</a>; <a href="https://www.revenuquebec.ca/fr/citoyens/declaration-de-revenus/produire-votre-declaration-de-revenus/taux-dimposition/" rel="noopener">Revenu Québec, taux d'imposition 2026</a>. Taux combiné = taux fédéral × (1 − 0,165) + taux du Québec.</p>
   </section>` +
     salaryCard("fr") +
     `
@@ -1446,8 +1515,11 @@ ${bracketTable("en", QC_BR, "Quebec rate")}
     <h2>Federal income tax brackets 2026</h2>
 ${bracketTable("en", FED_BR, "Federal rate")}
     <p>Quebec residents subtract the 16.5% Quebec abatement from basic federal tax. The federal basic personal amount (${mInt(TAXP.federal.bpaMax, "en")}) phases down between ${mInt(TAXP.federal.bpaPhaseStart, "en")} and ${mInt(TAXP.federal.bpaPhaseEnd, "en")}.</p>
-    <h2>Combined Quebec + federal marginal tax rates (2026)</h2>
+    <h2 id="marginal-en">Marginal tax rates in Quebec 2026 (combined federal + Quebec)</h2>
+    <p>Your marginal tax rate is the tax on your next dollar of income. In Quebec it runs from <b>${pct(combinedBands()[0].total, "en")}</b> to <b>${pct(TOP_COMBINED, "en")}</b> in 2026 (federal tax after the 16.5% abatement, plus Quebec tax):</p>
 ${combinedTable("en")}
+    <p>Example: at $60,000 of taxable income the marginal rate is ${pct(combinedRate(60000), "en")}, so a $1,000 raise keeps about ${mInt(1000 * (1 - combinedRate(60000)), "en")} after income tax (before QPP, EI and QPIP). The marginal rate is not your average rate: each bracket is taxed only at its own rate.</p>
+    <p class="note">Sources, checked December 2, 2026: <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" rel="noopener">CRA, 2026 federal tax rates</a>; <a href="https://www.canada.ca/en/department-finance/programs/federal-transfers/quebec-abatement.html" rel="noopener">Finance Canada, Quebec abatement (16.5%)</a>; <a href="https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/" rel="noopener">Revenu Québec, 2026 income tax rates</a>. Combined rate = federal rate × (1 − 0.165) + Quebec rate.</p>
   </section>` +
     salaryCard("en") +
     `
@@ -1465,6 +1537,7 @@ ${taxByIncomeTable("en")}
     <p>So even though your last dollar is taxed at 19% in Quebec, your average rate is far lower. For your own salary, use the calculator above or the <a href="/quebec-income-tax-calculator/">Quebec income tax calculator</a>.</p>
     <h2>Brackets and RRSP savings</h2>
     <p>Brackets apply to taxable income, after deductions such as RRSP contributions. A $1,000 RRSP contribution at $60,000 of income saves about ${money(r2(1000 * combinedRate(60000)), "en")} in tax, your marginal rate. Sources: Revenu Québec and Canada Revenue Agency, 2026 parameters.</p>
+    <p>These brackets cover income tax only. Sales tax is a flat 14.975% (5% GST + 9.975% QST) whatever you earn: see the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>.</p>
   </section>`
 });
 
@@ -1593,6 +1666,7 @@ ${hourlyTable("en")}
       <li>QPIP: 0.430% up to $103,000</li>
     </ul>
     <p>The calculator spreads annual deductions evenly across pay periods. For annual figures, see the <a href="/quebec-income-tax-calculator/">Quebec income tax calculator</a>.</p>
+    <p>Planning what your paycheque buys? Prices in Quebec carry 14.975% tax: the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a> adds the GST and QST.</p>
   </section>`
 });
 
@@ -1628,6 +1702,7 @@ ${provinceTable("en")}
     <p>Both taxes are calculated on the price before tax: the QST is not charged on the GST. Each tax is rounded to the cent, which is why $100 gives $114.98, not $114.975. To take tax out of a total, divide by 1.14975 with the <a href="/reverse-tax-calculator-quebec/">reverse tax calculator</a>.</p>
     <h2>Looking for the income tax rate?</h2>
     <p>Quebec income tax is separate from sales tax: brackets from 14% to 25.75% in 2026, plus federal tax. See the <a href="/quebec-tax-brackets/">Quebec tax brackets</a> or estimate your tax with the <a href="/quebec-income-tax-calculator/">income tax calculator</a>.</p>
+    <p>To apply the 14.975% sales tax rate to any price, use the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>.</p>
   </section>`
 });
 
@@ -1937,7 +2012,7 @@ ${gstByProvTable("en")}
       <li><b>GST</b> (5%): the federal tax, charged across Canada.</li>
       <li><b>HST</b>: the GST and the provincial tax combined into one rate in Ontario (13%), Nova Scotia (14%), and New Brunswick, Newfoundland and Labrador and PEI (15%). Use the <a href="/hst-calculator/">HST calculator</a>.</li>
       <li><b>PST / RST</b>: a separate provincial tax added to the GST in British Columbia (7%), Saskatchewan (6%) and Manitoba (7%). Use the <a href="/gst-pst-calculator/">GST PST calculator</a>.</li>
-      <li><b>QST</b> (9.975%): Quebec's provincial tax, added to the GST for 14.975% in total. Use the <a href="/quebec-tax-calculator/">Quebec GST QST calculator</a>.</li>
+      <li><b>QST</b> (9.975%): Quebec's provincial tax, added to the GST for 14.975% in total. Use the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>.</li>
     </ul>
     <h2>GST registration for small businesses</h2>
     <p>A business must register for the GST/HST once its taxable sales pass $30,000 over four consecutive calendar quarters (the small supplier threshold). Below that, registration is optional.</p>
@@ -1999,7 +2074,7 @@ HST included = total × rate ÷ (1 + rate)</div>
     <h2>Nova Scotia HST change</h2>
     <p>Nova Scotia cut its HST from 15% to 14% on April 1, 2025. On $1,000, that's $1,140.00 instead of $1,150.00.</p>
     <h2>Provinces without HST</h2>
-    <p>British Columbia, Saskatchewan and Manitoba add a separate PST or RST to the GST (see the <a href="/gst-pst-calculator/">GST PST calculator</a>), and Quebec adds the QST (14.975% in total, see the <a href="/quebec-tax-calculator/">Quebec GST QST calculator</a>). The <a href="/canada-sales-tax-calculator/">Canada sales tax calculator</a> covers every province.</p>
+    <p>British Columbia, Saskatchewan and Manitoba add a separate PST or RST to the GST (see the <a href="/gst-pst-calculator/">GST PST calculator</a>), and Quebec adds the QST (14.975% in total, see the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>). The <a href="/canada-sales-tax-calculator/">Canada sales tax calculator</a> covers every province.</p>
     <p class="note">Rates in force in 2026 per the Canada Revenue Agency. HST is charged as one tax and rounded to the cent.</p>
   </section>`
 });
@@ -2083,7 +2158,7 @@ Price before tax = total ÷ (1 + 0.05 + PST rate)</div>
       <li><b>Manitoba</b>: 7% RST (Retail Sales Tax), Manitoba's name for its PST.</li>
     </ul>
     <h2>Other provinces</h2>
-    <p>Alberta and the territories charge only the 5% GST: see the <a href="/gst-calculator/">GST calculator</a>. Ontario and the Atlantic provinces combine both into one HST: see the <a href="/hst-calculator/">HST calculator</a>. Quebec works like the PST provinces with its own 9.975% QST: see the <a href="/quebec-tax-calculator/">Quebec GST QST calculator</a>. The <a href="/canada-sales-tax-calculator/">Canada sales tax calculator</a> covers every province.</p>
+    <p>Alberta and the territories charge only the 5% GST: see the <a href="/gst-calculator/">GST calculator</a>. Ontario and the Atlantic provinces combine both into one HST: see the <a href="/hst-calculator/">HST calculator</a>. Quebec works like the PST provinces with its own 9.975% QST: see the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>. The <a href="/canada-sales-tax-calculator/">Canada sales tax calculator</a> covers every province.</p>
     <p class="note">Rates in force in 2026 per the Canada Revenue Agency and the BC, Saskatchewan and Manitoba finance ministries.</p>
   </section>`
 });
@@ -2473,6 +2548,7 @@ Price before tax = total ÷ 1.14975</div>
     <h2>Removing TPS and TVQ from a total</h2>
 ${removeTable("en", [10, 20, 50, 100, 114.98, 200, 500, 1000])}
     <p>For more on reverse calculations, see the <a href="/reverse-tax-calculator-quebec/">reverse tax calculator</a>. For a plain-English overview, read <a href="/what-is-the-tax-in-quebec/">what is the tax in Quebec</a>.</p>
+    <p>Prefer the English labels (GST and QST)? Use the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>; it gives the same results.</p>
   </section>`
 });
 
@@ -2753,6 +2829,753 @@ provincePageFr({
     <p>Le Manitoba (TVD 7&nbsp;%) a le même total de 12&nbsp;%. Pour comparer, voir le <a href="/gst-pst-calculator/">GST PST calculator</a> (anglais).</p>`
 });
 
+
+/* ===================== Dec 2 2026 (Batch 1): payment dates + statutory holidays =====================
+ * Dates copied from official pages on 2026-12-02 (research/2026-12-02/README.md). Nothing is extrapolated:
+ * a date set an official page no longer shows (RRQ / allocation famille Jan–Oct 2026) is left out, and the
+ * solidarity credit stays empty until someone reads Revenu Québec's page (it blocks automated reads). */
+const MONTHS_D = { fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
+const DOW = { fr: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };
+const isoDate = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const dowOf = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+function dayLabel(iso, lang, withDow = true) {
+  const [y, m, d] = iso.split("-").map(Number), en = lang === "en";
+  const dow = DOW[en ? "en" : "fr"][dowOf(iso)];
+  if (en) return `${withDow ? dow + ", " : ""}${MONTHS_D.en[m - 1]} ${d}, ${y}`;
+  return `${withDow ? dow + " " : ""}${d === 1 ? "1<sup>er</sup>" : d} ${MONTHS_D.fr[m - 1]} ${y}`;
+}
+const plainDay = (iso, lang, withDow = true) => stripTags(dayLabel(iso, lang, withDow)).replace(/1er/, "1er");
+const nextOf = (dates, from = DEC2) => dates.find((d) => d >= from) || null;
+const CHECKED_FR = "vérifié le 2 décembre 2026", CHECKED_EN = "checked December 2, 2026";
+
+const SRC = {
+  cal: { fr: "https://www.canada.ca/fr/services/prestations/calendrier.html", en: "https://www.canada.ca/en/services/benefits/calendar.html", name: { fr: "Canada.ca, calendrier des paiements de prestations", en: "Canada.ca, benefit payment calendar" } },
+  cra: { fr: "https://www.canada.ca/fr/agence-revenu/services/prestations-enfants-familles/dates-versement-prestations.html", en: "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html", name: { fr: "ARC, dates de versement des prestations", en: "CRA, benefit payment dates" } },
+  rq: { fr: "https://www.retraitequebec.gouv.qc.ca/fr/dates-de-paiement/Pages/dates-de-paiement.aspx", en: "https://www.retraitequebec.gouv.qc.ca/en/payment-dates", name: { fr: "Retraite Québec, dates de paiement", en: "Retraite Québec, payment dates" } },
+  rvq: { fr: "https://www.revenuquebec.ca/fr/citoyens/credits-dimpot/credit-dimpot-pour-solidarite/", en: "https://www.revenuquebec.ca/en/citizens/tax-credits/solidarity-tax-credit/", name: { fr: "Revenu Québec, crédit d'impôt pour solidarité", en: "Revenu Québec, solidarity tax credit" } }
+};
+/* Owner: after reading the Revenu Québec page, paste the dates here ("YYYY-MM-DD"); the table and box then appear. */
+const SOLIDARITY_DATES = [];
+const BENEFITS = [
+  { key: "rrq", src: "rq",
+    fr: { name: "Rente de retraite du RRQ", short: "RRQ (rente de retraite)", rule: "Retraite Québec verse la rente «&nbsp;le dernier jour ouvrable de chaque mois&nbsp;». Les dates de janvier à octobre 2026 ne sont plus affichées sur sa page; seules celles qu'elle publie figurent ici." },
+    en: { name: "QPP retirement pension (RRQ)", short: "QPP pension", rule: "Retraite Québec pays the pension “on the last working day of the month”. Its page no longer lists January–October 2026, so only the dates it publishes are shown here." },
+    dates: ["2026-11-30", "2026-12-30", "2027-01-29", "2027-02-26", "2027-03-31", "2027-04-30", "2027-05-31", "2027-06-30", "2027-07-30", "2027-08-31", "2027-09-29", "2027-10-29", "2027-11-30", "2027-12-30"] },
+  { key: "gst", src: "cra",
+    fr: { name: "Crédit pour la TPS/TVH", short: "Crédit TPS", rule: "Versé tous les trois mois par l'Agence du revenu du Canada; la période de paiement va de juillet à juin. Depuis juillet 2026, Canada.ca le présente sous le nom anglais «&nbsp;Canada Groceries and Essentials Benefit&nbsp;» (anciennement le crédit pour la TPS/TVH)." },
+    en: { name: "GST/HST credit (Canada Groceries and Essentials Benefit)", short: "GST/HST credit", rule: "Paid every three months by the CRA; the payment period runs July to June. Since July 2026 Canada.ca lists it as the Canada Groceries and Essentials Benefit (formerly the GST/HST credit)." },
+    dates: ["2026-01-05", "2026-04-02", "2026-07-03", "2026-10-05", "2027-01-05", "2027-04-05", "2027-07-05", "2027-10-05"] },
+  { key: "ccb", src: "cra",
+    fr: { name: "Allocation canadienne pour enfants (ACE)", short: "ACE", rule: "Versée chaque mois par l'ARC. Attendez 5 jours ouvrables après la date avant de communiquer avec l'ARC si le dépôt n'est pas arrivé." },
+    en: { name: "Canada child benefit (CCB)", short: "CCB", rule: "Paid monthly by the CRA. Wait 5 working days after the date before contacting the CRA about a missing payment." },
+    dates: ["2026-01-20", "2026-02-20", "2026-03-20", "2026-04-20", "2026-05-20", "2026-06-19", "2026-07-20", "2026-08-20", "2026-09-18", "2026-10-20", "2026-11-20", "2026-12-11", "2027-01-20", "2027-02-19", "2027-03-19", "2027-04-20", "2027-05-20", "2027-06-18", "2027-07-20", "2027-08-20", "2027-09-20", "2027-10-20", "2027-11-19", "2027-12-13"] },
+  { key: "af", src: "rq",
+    fr: { name: "Allocation famille (Retraite Québec), versement trimestriel", short: "Allocation famille", rule: "Versée par défaut tous les trois mois&nbsp;: en juillet pour juillet à septembre, en octobre pour octobre à décembre, en janvier pour janvier à mars et en avril pour avril à juin. Sur demande, elle peut être versée chaque mois (11-02, 12-01 en 2026; voir le tableau mensuel). Le supplément pour l'achat de fournitures scolaires est versé une fois par année, en juillet (2 juillet 2027)." },
+    en: { name: "Quebec family allowance (Allocation famille), quarterly", short: "Family allowance", rule: "Paid every three months by default: in July for July–September, October for October–December, January for January–March and April for April–June. Families can ask for monthly payments (see the monthly table). The school supplies supplement is paid once a year, in July (July 2, 2027)." },
+    dates: ["2027-01-05", "2027-04-01", "2027-07-02", "2027-10-01"],
+    monthly: ["2026-11-02", "2026-12-01", "2027-01-05", "2027-02-01", "2027-03-01", "2027-04-01", "2027-05-03", "2027-06-01", "2027-07-02", "2027-08-02", "2027-09-01", "2027-10-01", "2027-11-01", "2027-12-01"] },
+  { key: "oas", src: "cal",
+    fr: { name: "Pension de la Sécurité de la vieillesse (PSV)", short: "PSV", rule: "Versée chaque mois par Service Canada. Les montants sont révisés en janvier, avril, juillet et octobre. Le Régime de pensions du Canada (RPC) est payé aux mêmes dates, mais les travailleurs du Québec cotisent au RRQ." },
+    en: { name: "Old Age Security (OAS)", short: "OAS", rule: "Paid monthly by Service Canada; amounts are reviewed in January, April, July and October. CPP is paid on the same dates, but Quebec workers are covered by the QPP (RRQ) instead." },
+    dates: ["2026-01-28", "2026-02-25", "2026-03-27", "2026-04-28", "2026-05-27", "2026-06-26", "2026-07-29", "2026-08-27", "2026-09-25", "2026-10-28", "2026-11-26", "2026-12-22", "2027-01-27", "2027-02-24", "2027-03-25", "2027-04-28", "2027-05-27", "2027-06-28", "2027-07-28", "2027-08-27", "2027-09-27", "2027-10-27", "2027-11-26", "2027-12-22"] }
+];
+if (SOLIDARITY_DATES.length) BENEFITS.splice(2, 0, { key: "sol", src: "rvq",
+  fr: { name: "Crédit d'impôt pour solidarité", short: "Solidarité", rule: "Versé par Revenu Québec, selon le montant&nbsp;: chaque mois, tous les trois mois ou une fois par année." },
+  en: { name: "Quebec solidarity tax credit", short: "Solidarity credit", rule: "Paid by Revenu Québec monthly, quarterly or once a year depending on the amount." },
+  dates: SOLIDARITY_DATES });
+
+function datesTable(lang, id, dates) {
+  const fr = lang !== "en";
+  const nx = nextOf(dates);
+  const rows = dates.map((d) => `<tr data-date="${d}"${d === nx ? ' class="next"' : d < DEC2 ? ' class="past"' : ""}><td>${dayLabel(d, lang, false)}</td><td>${DOW[fr ? "fr" : "en"][dowOf(d)]}</td></tr>`).join("\n        ");
+  return `    <table class="data-table dates wrap" id="${id}" data-dates>
+      <thead><tr><th>${fr ? "Date de versement" : "Payment date"}</th><th>${fr ? "Jour" : "Day"}</th></tr></thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>`;
+}
+const srcLine = (lang, key) => { const s = SRC[key], fr = lang !== "en"; return `<p class="note">Source&nbsp;: <a href="${s[fr ? "fr" : "en"]}" rel="noopener">${s.name[fr ? "fr" : "en"]}</a>, ${fr ? CHECKED_FR : CHECKED_EN}.</p>`; };
+function nextPayBox(lang) {
+  const fr = lang !== "en";
+  const items = BENEFITS.map((b) => `<li><span>${b[fr ? "fr" : "en"].short}</span><b data-next-for="pay-${b.key}-${lang}">${nextOf(b.dates) ? dayLabel(nextOf(b.dates), lang) : (fr ? "pas encore publiée" : "not yet published")}</b></li>`).join("");
+  return `<div class="next-box"><span class="tag">${fr ? "Prochain versement" : "Next payment"}</span><ul>${items}</ul></div>`;
+}
+function benefitSections(lang) {
+  const fr = lang !== "en", L = fr ? "fr" : "en";
+  let html = "";
+  for (const b of BENEFITS) {
+    html += `
+    <h2 id="h-${b.key}">${fr ? `${b.fr.name}&nbsp;: dates de versement 2026` : `${b.en.name}: 2026 payment dates`}</h2>
+    <p>${b[L].rule}</p>
+${datesTable(lang, `pay-${b.key}-${lang}`, b.dates)}`;
+    if (b.monthly) html += `
+    <h3>${fr ? "Allocation famille, versement mensuel (sur demande)" : "Family allowance, monthly payments (on request)"}</h3>
+${datesTable(lang, `pay-afm-${lang}`, b.monthly)}`;
+    html += `
+    ${srcLine(lang, b.src)}`;
+  }
+  if (!SOLIDARITY_DATES.length) html += fr ? `
+    <h2 id="h-sol">Crédit d'impôt pour solidarité&nbsp;: dates de versement</h2>
+    <p>Le crédit d'impôt pour solidarité est versé par Revenu Québec par dépôt direct, chaque mois, tous les trois mois ou une fois par année selon son montant. Nous n'affichons ses dates qu'après les avoir relevées sur la page officielle&nbsp;: consultez le calendrier de <a href="${SRC.rvq.fr}" rel="noopener">Revenu Québec</a>.</p>` : `
+    <h2 id="h-sol">Quebec solidarity tax credit: payment dates</h2>
+    <p>Revenu Québec pays the solidarity tax credit by direct deposit, monthly, quarterly or once a year depending on the amount. We only list its dates once copied from the official page: see <a href="${SRC.rvq.en}" rel="noopener">Revenu Québec's calendar</a>.</p>`;
+  return html;
+}
+const NEXT = Object.fromEntries(BENEFITS.map((b) => [b.key, nextOf(b.dates)]));
+const PAY_URL = { fr: "/dates-versement-2026-quebec/", en: "/quebec-payment-dates-2026/" };
+
+pages.push({
+  url: PAY_URL.fr,
+  modified: DEC2,
+  out: "dates-versement-2026-quebec/index.html",
+  pair: [PAY_URL.fr, PAY_URL.en],
+  lang: "fr",
+  showCalc: false,
+  extraJs: ["/assets/js/dates.js"],
+  featureList: ["Dates de versement 2026 et 2027", "Prochain versement calculé automatiquement", "Sources officielles"],
+  title: "Dates de versement 2026 au Québec : crédit TPS, solidarité, RRQ, allocations",
+  desc: `Dates de versement 2026 au Québec : RRQ le ${plainDay(NEXT.rrq, "fr", false)}, ACE le ${plainDay(NEXT.ccb, "fr", false)}, PSV le ${plainDay(NEXT.oas, "fr", false)}, crédit TPS le ${plainDay(NEXT.gst, "fr", false)}. Sources officielles.`,
+  h1: "Dates de versement 2026 au Québec",
+  intro: `Prochains versements&nbsp;: rente du RRQ le <b>${dayLabel(NEXT.rrq, "fr")}</b>, allocation canadienne pour enfants le <b>${dayLabel(NEXT.ccb, "fr")}</b>, pension de vieillesse le <b>${dayLabel(NEXT.oas, "fr")}</b> et crédit TPS le <b>${dayLabel(NEXT.gst, "fr")}</b>.`,
+  crumbs: [{ name: "Accueil", href: "/" }, { name: "Dates de versement 2026", href: PAY_URL.fr }],
+  faqs: [
+    { q: "Quand est versé le crédit TPS en 2026?", a: `Le crédit pour la TPS/TVH a été versé les 5 janvier, 2 avril, 3 juillet et 5 octobre 2026; le prochain versement est le ${dayLabel(NEXT.gst, "fr")}. Il est payé tous les trois mois par l'Agence du revenu du Canada.` },
+    { q: "Quelle est la date de paiement de la RRQ en décembre 2026?", a: `Le ${dayLabel("2026-12-30", "fr")}. Retraite Québec verse la rente de retraite le dernier jour ouvrable de chaque mois; en janvier 2027, ce sera le ${dayLabel("2027-01-29", "fr")}.` },
+    { q: "Quand est versée l'allocation famille?", a: `Le prochain versement trimestriel est le ${dayLabel(NEXT.af, "fr")} (janvier à mars). Les familles qui ont demandé le versement mensuel reçoivent l'allocation le ${dayLabel("2026-12-01", "fr", false)}, puis le ${dayLabel("2027-01-05", "fr", false)}.` },
+    { q: "Quand est payée l'allocation canadienne pour enfants en décembre 2026?", a: `Le ${dayLabel("2026-12-11", "fr")}, plus tôt que le 20 habituel à cause des Fêtes. En janvier 2027, ce sera le ${dayLabel("2027-01-20", "fr", false)}.` },
+    { q: "Quand reçoit-on la pension de la Sécurité de la vieillesse en décembre 2026?", a: `Le ${dayLabel("2026-12-22", "fr")}. La PSV est versée chaque mois par Service Canada; en janvier 2027, ce sera le ${dayLabel("2027-01-27", "fr", false)}.` },
+    { q: "Pourquoi mon dépôt n'est-il pas arrivé à la date prévue?", a: "Un dépôt direct peut prendre quelques jours à apparaître selon votre banque. L'ARC demande d'attendre 5 jours ouvrables après la date de versement avant de la contacter." },
+    { q: "La RRQ et le RPC sont-ils payés le même jour?", a: "Non. Le RPC (Régime de pensions du Canada) est payé aux mêmes dates que la PSV (par exemple le 22 décembre 2026), alors que la rente du RRQ est versée le dernier jour ouvrable du mois (30 décembre 2026). Au Québec, les travailleurs cotisent au RRQ." }
+  ],
+  body:
+    nextPayBox("fr") +
+    `
+  <p class="note">Le prochain versement est calculé à partir de la date du jour. Toutes les dates proviennent des pages officielles (Canada.ca, Retraite Québec, Revenu Québec), ${CHECKED_FR}. English version&nbsp;: <a href="${PAY_URL.en}" hreflang="en-CA" lang="en">Quebec pension and benefit payment dates 2026</a>.</p>
+  <section class="content" aria-labelledby="h-rrq">${benefitSections("fr")}
+  </section>
+  <section class="content" aria-labelledby="pay-calc">
+    <h2 id="pay-calc">Combien recevrez-vous? Calculatrices utiles</h2>
+    <p>Une rente ou une allocation n'est pas taxée à l'achat, mais vos dépenses le sont&nbsp;: le <a href="/">calcul des taxes 2026</a> ajoute la TPS et la TVQ (100&nbsp;$ → 114,98&nbsp;$). Pour un salaire, le <a href="/calcul-salaire-net-quebec/">calcul du salaire net</a> estime ce qui reste après impôts, RRQ, AE et RQAP, et le <a href="/calcul-impot-quebec/">calcul de l'impôt</a> détaille l'impôt fédéral et du Québec. Les jours fériés qui décalent certains dépôts sont sur la page <a href="/jours-feries-quebec-2026/">jours fériés 2026 au Québec</a>.</p>
+  </section>`
+});
+
+pages.push({
+  url: PAY_URL.en,
+  modified: DEC2,
+  out: "quebec-payment-dates-2026/index.html",
+  pair: [PAY_URL.fr, PAY_URL.en],
+  lang: "en",
+  showCalc: false,
+  extraJs: ["/assets/js/dates.js"],
+  featureList: ["2026 and 2027 payment dates", "Next payment worked out from today's date", "Official sources"],
+  title: "Quebec Pension Payment Dates 2026 (QPP, OAS, GST Credit, CCB)",
+  desc: `Quebec pension dates 2026: QPP on ${plainDay(NEXT.rrq, "en", false)}, OAS on ${plainDay(NEXT.oas, "en", false)}, CCB on ${plainDay(NEXT.ccb, "en", false)}, GST credit on ${plainDay(NEXT.gst, "en", false)}. Official dates.`,
+  h1: "Quebec Pension and Benefit Payment Dates 2026",
+  intro: `Next payments: Quebec Pension Plan (QPP) on <b>${dayLabel(NEXT.rrq, "en")}</b>, Old Age Security on <b>${dayLabel(NEXT.oas, "en")}</b>, Canada child benefit on <b>${dayLabel(NEXT.ccb, "en")}</b> and the GST/HST credit on <b>${dayLabel(NEXT.gst, "en")}</b>.`,
+  crumbs: [{ name: "Home", href: "/quebec-tax-calculator/" }, { name: "Quebec Payment Dates 2026", href: PAY_URL.en }],
+  faqs: [
+    { q: "What are the Quebec pension plan payment dates?", a: `The QPP pays on the last working day of each month: ${dayLabel("2026-12-30", "en")} for December 2026, then ${plainDay("2027-01-29", "en", false)}, ${plainDay("2027-02-26", "en", false)} and ${plainDay("2027-03-31", "en", false)}.` },
+    { q: "When is the next Quebec pension payment?", a: `${dayLabel(NEXT.rrq, "en")}. Retraite Québec pays the retirement pension on the last working day of each month.` },
+    { q: "Are QPP and OAS paid on the same day?", a: "No. OAS (and CPP) are paid on Service Canada's dates, for example December 22, 2026, while the QPP is paid on the last working day of the month, December 30, 2026." },
+    { q: "When is the GST credit paid in 2026?", a: `January 5, April 2, July 3 and October 5, 2026; the next payment is ${dayLabel(NEXT.gst, "en")}. Since July 2026 the CRA calls it the Canada Groceries and Essentials Benefit.` },
+    { q: "When is the Canada child benefit paid in December 2026?", a: "December 11, 2026, earlier than the usual 20th because of the holidays. January 2027's payment is on January 20." },
+    { q: "When is the Quebec family allowance paid?", a: `The next quarterly payment is ${dayLabel(NEXT.af, "en")}. Families on monthly payments receive it on December 1, 2026 and January 5, 2027.` }
+  ],
+  body:
+    nextPayBox("en") +
+    `
+  <p class="note">The next payment is worked out from today's date. Every date comes from an official page (Canada.ca, Retraite Québec, Revenu Québec), ${CHECKED_EN}. Version française&nbsp;: <a href="${PAY_URL.fr}" hreflang="fr-CA" lang="fr">dates de versement 2026 au Québec</a>.</p>
+  <section class="content" aria-labelledby="h-rrq">${benefitSections("en")}
+  </section>
+  <section class="content" aria-labelledby="pay-calc-en">
+    <h2 id="pay-calc-en">Related calculators</h2>
+    <p>Pensions and benefits aren't taxed at the till, but what you buy is: the <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a> adds GST and QST ($100 → $114.98). For a salary, the <a href="/quebec-income-tax-calculator/">Quebec income tax calculator</a> shows take-home pay after tax, QPP, EI and QPIP. Holiday dates are on <a href="/quebec-statutory-holidays-2026/">Quebec statutory holidays 2026</a>.</p>
+  </section>`
+});
+
+/* ---- statutory holidays: LNT art. 60 + Loi sur la fête nationale art. 2 (dates follow the rules in the law) ---- */
+function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, da); }
+const fromMs = (ms) => new Date(ms).toISOString().slice(0, 10);
+const DAY = 86400000;
+function nthMonday(y, m, n) { const first = Date.UTC(y, m - 1, 1), dow = new Date(first).getUTCDay(); return fromMs(first + (((8 - dow) % 7) + 7 * (n - 1)) * DAY); }
+function mondayBefore25May(y) { const d25 = Date.UTC(y, 4, 25), dow = new Date(d25).getUTCDay(); return fromMs(d25 - (dow === 1 ? 7 : (dow + 6) % 7) * DAY); }
+function holidays(y) {
+  const e = easter(y), jul1 = isoDate(y, 7, 1);
+  return [
+    { d: isoDate(y, 1, 1), fr: "Jour de l'An", en: "New Year's Day", rule: { fr: "1<sup>er</sup> janvier", en: "January 1" } },
+    { d: fromMs(e - 2 * DAY), alt: fromMs(e + DAY), fr: "Vendredi saint ou lundi de Pâques", en: "Good Friday or Easter Monday", rule: { fr: "au choix de l'employeur", en: "employer's choice" } },
+    { d: mondayBefore25May(y), fr: "Journée nationale des patriotes", en: "National Patriots' Day", rule: { fr: "lundi qui précède le 25 mai", en: "Monday before May 25" } },
+    { d: isoDate(y, 6, 24), fr: "Fête nationale du Québec (Saint-Jean-Baptiste)", en: "Fête nationale (St-Jean-Baptiste Day)", rule: { fr: "24 juin", en: "June 24" } },
+    { d: dowOf(jul1) === 0 ? isoDate(y, 7, 2) : jul1, fr: "Fête du Canada", en: "Canada Day", rule: { fr: "1<sup>er</sup> juillet (2 juillet si dimanche)", en: "July 1 (July 2 if a Sunday)" } },
+    { d: nthMonday(y, 9, 1), fr: "Fête du Travail", en: "Labour Day", rule: { fr: "1<sup>er</sup> lundi de septembre", en: "first Monday of September" } },
+    { d: nthMonday(y, 10, 2), fr: "Action de grâce", en: "Thanksgiving", rule: { fr: "2<sup>e</sup> lundi d'octobre", en: "second Monday of October" } },
+    { d: isoDate(y, 12, 25), fr: "Noël", en: "Christmas Day", rule: { fr: "25 décembre", en: "December 25" } }
+  ];
+}
+const HOL26 = holidays(2026), HOL27 = holidays(2027);
+const NEXT_HOL = [...HOL26, ...HOL27].find((h) => h.d >= DEC2);
+const HOL_URL = { fr: "/jours-feries-quebec-2026/", en: "/quebec-statutory-holidays-2026/" };
+const CCQ = { summer: ["2026-07-19", "2026-08-01"], winter: ["2026-12-20", "2027-01-02"], url: "https://www.ccq.org/fr-CA/avantages-sociaux/dates-conges-vacances" };
+const LNT = "https://www.legisquebec.gouv.qc.ca/fr/document/lc/N-1.1", LFN = "https://www.legisquebec.gouv.qc.ca/fr/document/lc/F-1.1";
+const CNESST = { fr: "https://www.cnesst.gouv.qc.ca/fr/conditions-travail/conges/jours-feries-chomes-payes", en: "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays" };
+function holidayTable(lang, list, id) {
+  const fr = lang !== "en";
+  const rows = list.map((h) => `<tr data-date="${h.alt || h.d}"${h === NEXT_HOL ? ' class="next"' : (h.alt || h.d) < DEC2 ? ' class="past"' : ""}><td>${h[fr ? "fr" : "en"]}<br><small>${h.rule[fr ? "fr" : "en"]}</small></td><td>${dayLabel(h.d, lang)}${h.alt ? `<br>${fr ? "ou" : "or"} ${dayLabel(h.alt, lang)}` : ""}</td></tr>`).join("\n        ");
+  return `    <table class="data-table dates wrap" id="${id}" data-dates>
+      <thead><tr><th>${fr ? "Jour férié" : "Holiday"}</th><th>${fr ? "Date" : "Date"}</th></tr></thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>`;
+}
+function ferieCard(lang) {
+  const fr = lang !== "en";
+  return `<div class="card calc" data-ferie>
+    <div class="field">
+      <label for="ferie-mode">${fr ? "Mode de rémunération" : "How you are paid"}</label>
+      <select id="ferie-mode" data-ferie-mode>
+        <option value="regular">${fr ? "Salaire horaire, hebdomadaire ou annuel" : "Hourly, weekly or annual pay"}</option>
+        <option value="commission">${fr ? "En tout ou en partie à commission" : "Wholly or partly by commission"}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="ferie-w" data-ferie-label>${fr ? "Salaire gagné pendant les 4 semaines complètes de paie avant la semaine du congé (sans heures supplémentaires)" : "Wages earned in the 4 complete pay weeks before the holiday week (no overtime)"}</label>
+      <div class="input-money"><input id="ferie-w" data-ferie-input type="text" inputmode="decimal" autocomplete="off" value="${fr ? "4 000" : "4,000"}"><span class="cur" aria-hidden="true">$</span></div>
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="total-box"><span class="lbl">${fr ? "Indemnité de jour férié" : "Statutory holiday pay"}</span><span class="amt" data-ferie-out="ind">${money(200, lang)}</span></div>
+      <div class="breakdown">
+        <div class="row"><span class="k">${fr ? "Fraction appliquée" : "Fraction applied"}</span><span class="v" data-ferie-out="rule">1/20</span></div>
+        <div class="row"><span class="k">${fr ? "Si vous travaillez ce jour-là&nbsp;: salaire du jour + indemnité (ou congé compensatoire)" : "If you work that day: pay for the day + this amount (or a day off in lieu)"}</span><span class="v" data-ferie-out="worked">${money(200, lang)}</span></div>
+      </div>
+      <p class="note">${fr ? "Formule de l'article 62 de la Loi sur les normes du travail. Pourboires déclarés inclus (art. 59.1). Une convention collective peut prévoir mieux." : "Formula from section 62 of Quebec's Act respecting labour standards. Declared tips count (s. 59.1). A collective agreement can provide more."}</p>
+    </div>
+  </div>`;
+}
+
+pages.push({
+  url: HOL_URL.fr,
+  modified: DEC2,
+  out: "jours-feries-quebec-2026/index.html",
+  pair: [HOL_URL.fr, HOL_URL.en],
+  lang: "fr",
+  showCalc: false,
+  extraJs: ["/assets/js/dates.js", "/assets/js/ferie.js"],
+  featureList: ["Jours fériés 2026 et 2027", "Prochain jour férié", "Calcul de l'indemnité de jour férié (1/20)"],
+  title: "Jours fériés 2026 au Québec (+ calcul de l'indemnité)",
+  desc: `Jours fériés 2026 au Québec : 8 jours, dont Noël le ${plainDay("2026-12-25", "fr")}. Prochain férié, vacances de la construction et calcul de l'indemnité (1/20 du salaire de 4 semaines).`,
+  h1: "Jours fériés 2026 au Québec",
+  intro: `Le Québec compte <b>8 jours fériés</b> en 2026; le prochain est <b>${NEXT_HOL.fr}, le ${dayLabel(NEXT_HOL.d, "fr")}</b>, puis le Jour de l'An, le ${dayLabel("2027-01-01", "fr")}.`,
+  crumbs: [{ name: "Accueil", href: "/" }, { name: "Jours fériés 2026", href: HOL_URL.fr }],
+  faqs: [
+    { q: "Quel est le prochain jour férié au Québec?", a: `${NEXT_HOL.fr}, le ${dayLabel(NEXT_HOL.d, "fr")}. Le suivant est le Jour de l'An, le ${dayLabel("2027-01-01", "fr")}, puis le Vendredi saint (${dayLabel(HOL27[1].d, "fr", false)}) ou le lundi de Pâques (${dayLabel(HOL27[1].alt, "fr", false)}), au choix de l'employeur.` },
+    { q: "Combien y a-t-il de jours fériés au Québec en 2026?", a: "Huit&nbsp;: sept prévus par la Loi sur les normes du travail (art. 60) et la Fête nationale du 24 juin, prévue par la Loi sur la fête nationale. Le Vendredi saint et le lundi de Pâques comptent pour un seul jour, au choix de l'employeur." },
+    { q: "Comment calculer l'indemnité de jour férié?", a: "Divisez par 20 le salaire gagné pendant les 4 semaines complètes de paie qui précèdent la semaine du congé, sans les heures supplémentaires. Exemple&nbsp;: 4&nbsp;000&nbsp;$ ÷ 20 = 200&nbsp;$. À commission, c'est 1/60 du salaire des 12 semaines complètes." },
+    { q: "Vacances de la construction 2026 : quelles dates?", a: `Du ${dayLabel(CCQ.summer[0], "fr")} au ${dayLabel(CCQ.summer[1], "fr")} pour l'été, et du ${dayLabel(CCQ.winter[0], "fr")} au ${dayLabel(CCQ.winter[1], "fr")} pour l'hiver, selon la Commission de la construction du Québec.` },
+    { q: "Le jour du Souvenir (11 novembre) est-il férié au Québec?", a: "Non. Le 11 novembre ne figure pas dans la liste de l'article 60 de la Loi sur les normes du travail; il n'est donc pas un jour férié et payé au Québec, sauf si votre contrat ou votre convention collective le prévoit." },
+    { q: "Vendredi saint ou lundi de Pâques : lequel est férié?", a: `Un seul des deux, au choix de l'employeur&nbsp;: en 2026, le ${dayLabel(HOL26[1].d, "fr")} ou le ${dayLabel(HOL26[1].alt, "fr")}.` },
+    { q: "Que reçoit-on si on travaille un jour férié?", a: "Le salaire des heures travaillées, plus l'indemnité de jour férié ou un congé compensatoire d'une journée à prendre dans les 3 semaines qui précèdent ou suivent le jour férié (art. 63). Pour le 24 juin, le congé se prend le jour ouvrable qui précède ou qui suit." },
+    { q: "Faut-il avoir travaillé la veille pour être payé?", a: "Il ne faut pas s'être absenté sans l'autorisation de l'employeur ou sans raison valable le jour ouvrable qui précède ou qui suit le jour férié (art. 65). Aucune durée minimale de service n'est exigée." }
+  ],
+  body:
+    `  <div class="next-box"><span class="tag">Prochain jour férié</span><ul><li><span>${NEXT_HOL.fr}</span><b data-next-for="hol-2026-fr">${dayLabel(NEXT_HOL.d, "fr")}</b></li><li><span>Vacances de la construction (hiver)</span><b>${dayLabel(CCQ.winter[0], "fr", false)} → ${dayLabel(CCQ.winter[1], "fr", false)}</b></li></ul></div>
+  <section class="content" aria-labelledby="hol-title">
+    <h2 id="hol-title">Liste des jours fériés 2026 au Québec</h2>
+    <p>Jours fériés et chômés prévus par la Loi sur les normes du travail (art. 60) et la Loi sur la fête nationale (art. 2). Le prochain est en gras&nbsp;:</p>
+${holidayTable("fr", HOL26, "hol-2026-fr")}
+    <p>Le 24 décembre, le 26 décembre, le 31 décembre, le 2 janvier, le jour du Souvenir (11 novembre) et la Journée nationale de la vérité et de la réconciliation (30 septembre) ne sont pas des jours fériés en vertu de la loi; certaines conventions collectives, dont celles de la fonction publique, en ajoutent.</p>
+    <p class="note">Sources&nbsp;: <a href="${LNT}" rel="noopener">Loi sur les normes du travail, art. 60 à 65</a> et <a href="${LFN}" rel="noopener">Loi sur la fête nationale, art. 2 à 6</a> (LégisQuébec), ${CHECKED_FR}; voir aussi la <a href="${CNESST.fr}" rel="noopener">CNESST</a>.</p>
+    <h2 id="hol-2027">Jours fériés 2027</h2>
+${holidayTable("fr", HOL27, "hol-2027-fr")}
+  </section>
+  <section class="content" aria-labelledby="ccq-title">
+    <h2 id="ccq-title">Vacances de la construction 2026</h2>
+    <table class="data-table wrap">
+      <thead><tr><th>Période</th><th>Dates</th></tr></thead>
+      <tbody>
+        <tr><td>Été 2026</td><td>${dayLabel(CCQ.summer[0], "fr")} (0&nbsp;h&nbsp;01) au ${dayLabel(CCQ.summer[1], "fr")} (24&nbsp;h)</td></tr>
+        <tr><td>Hiver 2026-2027</td><td>${dayLabel(CCQ.winter[0], "fr")} (0&nbsp;h&nbsp;01) au ${dayLabel(CCQ.winter[1], "fr")} (24&nbsp;h)</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Source&nbsp;: <a href="${CCQ.url}" rel="noopener">Commission de la construction du Québec, dates des congés et vacances</a>, ${CHECKED_FR}. Les dates sont fixées par les conventions collectives de l'industrie.</p>
+  </section>
+  <section class="content" aria-labelledby="ind-title">
+    <h2 id="ind-title">Calcul de l'indemnité de jour férié</h2>
+    <p><b>Indemnité = 1/20 du salaire gagné pendant les 4 semaines complètes de paie précédant la semaine du congé, sans les heures supplémentaires</b> (art. 62). Entrez ce salaire&nbsp;:</p>
+  ${ferieCard("fr")}
+    <table class="data-table">
+      <thead><tr><th>Salaire de 4 semaines</th><th>Équivalent</th><th>Indemnité (÷ 20)</th></tr></thead>
+      <tbody>
+        ${[[2400, "15 $/h × 40 h"], [2800, "17,50 $/h × 40 h"], [3200, "20 $/h × 40 h"], [4000, "25 $/h × 40 h"], [4800, "30 $/h × 40 h"], [6000, "75 000 $/an"]].map(([w, l]) => `<tr><td>${money(w, "fr")}</td><td>${l.replace(/ /g, "&nbsp;")}</td><td>${money(r2(w / 20), "fr")}</td></tr>`).join("\n        ")}
+      </tbody>
+    </table>
+    <ul class="benefits">
+      <li>Rémunéré en tout ou en partie à commission&nbsp;: 1/60 du salaire des 12 semaines complètes de paie.</li>
+      <li>Travail le jour férié&nbsp;: salaire du jour + indemnité, ou congé compensatoire dans les 3 semaines avant ou après (art. 63).</li>
+      <li>Jour férié pendant les vacances ou un jour non travaillé&nbsp;: indemnité ou congé compensatoire à une date convenue (art. 64).</li>
+      <li>Condition&nbsp;: ne pas s'être absenté sans autorisation ni raison valable le jour ouvrable précédent ou suivant (art. 65).</li>
+    </ul>
+    <p>Vous voulez savoir ce qu'il reste de cette indemnité après impôts? Utilisez le <a href="/calcul-salaire-net-quebec/">calcul du salaire net</a>. Les dates de versement de la RRQ et des allocations sont sur <a href="${PAY_URL.fr}">dates de versement 2026</a>. English version&nbsp;: <a href="${HOL_URL.en}" hreflang="en-CA" lang="en">Quebec statutory holidays 2026</a>.</p>
+  </section>`
+});
+
+pages.push({
+  url: HOL_URL.en,
+  modified: DEC2,
+  out: "quebec-statutory-holidays-2026/index.html",
+  pair: [HOL_URL.fr, HOL_URL.en],
+  lang: "en",
+  showCalc: false,
+  extraJs: ["/assets/js/dates.js", "/assets/js/ferie.js"],
+  featureList: ["2026 and 2027 statutory holidays", "Next holiday", "Statutory holiday pay calculator (1/20)"],
+  title: "Quebec Statutory Holidays 2026 (+ Holiday Pay Calculator)",
+  desc: `Quebec statutory holidays 2026: 8 days, next is Christmas on ${plainDay("2026-12-25", "en")}. Construction holidays and the 1/20 holiday pay formula with a calculator.`,
+  h1: "Quebec Statutory Holidays 2026",
+  intro: `Quebec has <b>8 statutory holidays</b> in 2026; the next one is <b>${NEXT_HOL.en} on ${dayLabel(NEXT_HOL.d, "en")}</b>, followed by New Year's Day on ${dayLabel("2027-01-01", "en")}.`,
+  crumbs: [{ name: "Home", href: "/quebec-tax-calculator/" }, { name: "Quebec Statutory Holidays 2026", href: HOL_URL.en }],
+  faqs: [
+    { q: "What is the next statutory holiday in Quebec?", a: `${NEXT_HOL.en} on ${dayLabel(NEXT_HOL.d, "en")}, then New Year's Day on ${dayLabel("2027-01-01", "en")}.` },
+    { q: "How many statutory holidays does Quebec have in 2026?", a: "Eight: seven under the Act respecting labour standards (s. 60) plus the June 24 Fête nationale. Good Friday and Easter Monday count as one day, chosen by the employer." },
+    { q: "How is statutory holiday pay calculated in Quebec?", a: "It is 1/20 of the wages earned in the 4 complete pay weeks before the week of the holiday, not counting overtime: $4,000 ÷ 20 = $200. For commission pay it is 1/60 of 12 complete weeks." },
+    { q: "Is Remembrance Day a holiday in Quebec?", a: "No. November 11 is not on the list in section 60 of the Act respecting labour standards, so it is not a paid statutory holiday unless your contract or collective agreement says so." },
+    { q: "When is the 2026 construction holiday in Quebec?", a: `Summer: ${dayLabel(CCQ.summer[0], "en")} to ${dayLabel(CCQ.summer[1], "en")}. Winter: ${dayLabel(CCQ.winter[0], "en")} to ${dayLabel(CCQ.winter[1], "en")} (Commission de la construction du Québec).` },
+    { q: "What do I get if I work on a statutory holiday?", a: "Your pay for the hours worked plus the holiday pay, or a compensatory day off within 3 weeks before or after the holiday (s. 63)." }
+  ],
+  body:
+    `  <div class="next-box"><span class="tag">Next statutory holiday</span><ul><li><span>${NEXT_HOL.en}</span><b data-next-for="hol-2026-en">${dayLabel(NEXT_HOL.d, "en")}</b></li><li><span>Construction holiday (winter)</span><b>${dayLabel(CCQ.winter[0], "en", false)} → ${dayLabel(CCQ.winter[1], "en", false)}</b></li></ul></div>
+  <section class="content" aria-labelledby="hol-title-en">
+    <h2 id="hol-title-en">List of Quebec statutory holidays 2026</h2>
+${holidayTable("en", HOL26, "hol-2026-en")}
+    <p>Christmas Eve, Boxing Day, New Year's Eve, January 2, Remembrance Day and the National Day for Truth and Reconciliation are not statutory holidays under Quebec law, although some collective agreements add them.</p>
+    <p class="note">Sources: <a href="${LNT}" rel="noopener">Act respecting labour standards, ss. 60–65</a> and <a href="${LFN}" rel="noopener">National Holiday Act, ss. 2–6</a> (LégisQuébec), ${CHECKED_EN}; see also <a href="${CNESST.en}" rel="noopener">CNESST</a>.</p>
+    <h2>Quebec statutory holidays 2027</h2>
+${holidayTable("en", HOL27, "hol-2027-en")}
+    <h2>Quebec construction holiday 2026</h2>
+    <p>Summer 2026: ${dayLabel(CCQ.summer[0], "en")} to ${dayLabel(CCQ.summer[1], "en")}. Winter 2026–2027: ${dayLabel(CCQ.winter[0], "en")} to ${dayLabel(CCQ.winter[1], "en")}. Source: <a href="${CCQ.url}" rel="noopener">Commission de la construction du Québec</a>, ${CHECKED_EN}.</p>
+  </section>
+  <section class="content" aria-labelledby="pay-title-en">
+    <h2 id="pay-title-en">Statutory holiday pay calculator</h2>
+    <p><b>Holiday pay = 1/20 of the wages earned in the 4 complete pay weeks before the week of the holiday, excluding overtime</b> (s. 62):</p>
+  ${ferieCard("en")}
+    <p>Want to know what's left after tax? Try the <a href="/quebec-income-tax-calculator/">Quebec income tax calculator</a>. Pension and benefit dates are on <a href="${PAY_URL.en}">Quebec payment dates 2026</a>. Prices with tax: <a href="/quebec-tax-calculator/">Quebec sales tax calculator</a>. Version française&nbsp;: <a href="${HOL_URL.fr}" hreflang="fr-CA" lang="fr">jours fériés 2026 au Québec</a>.</p>
+  </section>`
+});
+
+/* ===================== Dec 2 2026 (Batch 1): salary cluster =====================
+ * Wages ONLY from official sources (research/2026-12-02/README.md): Job Bank (updated 2026-11-18, reference period
+ * 2024-2025, hourly low / median / high) and published collective-agreement scales. Net pay = our engine
+ * (assets/js/salary.js, 2026 federal + Quebec tax, QPP, EI, QPIP; single person, basic credits).
+ * No figure is invented: a job without an official figure gets no page. */
+const SAL_HUB = "/salaire-quebec/";
+const REGIONS = ["Abitibi-Témiscamingue", "Bas-Saint-Laurent", "Capitale-Nationale", "Centre-du-Québec", "Chaudière-Appalaches", "Côte-Nord", "Estrie", "Gaspésie–Îles-de-la-Madeleine", "Lanaudière", "Laurentides", "Laval", "Mauricie", "Montréal", "Montérégie", "Nord-du-Québec", "Outaouais", "Saguenay–Lac-Saint-Jean"];
+const JB_NOTE = "Guichet-Emplois (gouvernement du Canada), salaires mis à jour le 18 novembre 2026, période de référence 2024-2025, consulté le 2 décembre 2026";
+const S = (a) => a; // [low, median, high, sae?] per region, in REGIONS order; null = no data published
+const SALARY_JOBS = [
+  {
+    slug: "pharmacien", url: "/salaire-pharmacien-quebec/", name: "pharmacien", nameCap: "Pharmacien", nameFull: "pharmacien ou pharmacienne", cnp: "31120",
+    jb: "https://www.jobbank.gc.ca/marketreport/wages-occupation/18196/QC", qc: [58.00, 65.00, 80.13], ca: [44.00, 58.00, 70.00], hours: 40,
+    regions: [S([39.85, 59.35, 78.87, 1]), S([41.35, 64.13, 87.43, 1]), S([45.00, 62.50, 75.12]), S([40.84, 61.01, 79.72, 1]), S([39.38, 59.13, 80.42, 1]), S([41.67, 63.34, 87.00, 1]), S([40.72, 62.99, 83.77, 1]), S([40.67, 63.18, 87.52, 1]), S([39.35, 60.72, 81.84, 1]), S([40.54, 61.00, 81.92, 1]), S([23.00, 62.40, 84.13]), S([41.21, 61.07, 81.46, 1]), S([58.86, 65.00, 75.00]), S([31.25, 66.00, 72.12]), null, S([53.00, 65.00, 72.00]), S([58.75, 60.00, 83.00])]
+  },
+  {
+    slug: "ambulancier", url: "/salaire-ambulancier-quebec/", name: "ambulancier paramédic", nameCap: "Ambulancier paramédic", nameFull: "technicien ambulancier paramédic", cnp: "32102",
+    jb: "https://www.jobbank.gc.ca/marketreport/wages-occupation/4415/QC", qc: [27.00, 33.60, 40.59], ca: [25.22, 39.40, 50.00], hours: 40,
+    regions: [S([29.03, 37.53, 43.55, 1]), S([24.00, 35.00, 39.00]), S([28.75, 37.54, 43.87, 1]), S([28.47, 36.98, 45.76, 1]), S([28.44, 37.53, 44.56, 1]), null, S([28.19, 38.00, 42.50]), S([28.00, 34.66, 41.00]), S([29.59, 38.71, 47.66, 1]), S([28.35, 38.06, 44.59, 1]), S([27.80, 36.10, 45.70, 1]), S([27.00, 37.00, 41.19]), S([28.07, 36.26, 43.25, 1]), S([28.68, 37.25, 44.00, 1]), null, S([29.67, 38.94, 45.92, 1]), S([26.45, 35.00, 39.60])]
+  },
+  {
+    slug: "infirmiere", url: "/salaire-infirmiere-quebec/", name: "infirmière", nameCap: "Infirmière", nameFull: "infirmière ou infirmier", cnp: "31301",
+    jb: "https://www.jobbank.gc.ca/marketreport/wages-occupation/993/QC", qc: [28.00, 41.00, 52.60], ca: [30.47, 45.00, 56.00], hours: 37.5,
+    regions: [S([28.85, 39.00, 47.71]), S([30.00, 41.50, 50.00]), S([28.00, 40.00, 51.00]), S([24.74, 41.00, 51.00]), S([29.71, 44.37, 52.00]), S([28.00, 43.00, 56.34]), S([27.47, 41.13, 52.00]), S([30.00, 41.90, 55.00]), S([26.67, 39.00, 50.00]), S([27.69, 38.65, 52.00]), S([28.00, 42.00, 53.00]), S([27.00, 41.00, 52.00]), S([28.00, 41.00, 52.88]), S([30.00, 41.00, 53.00]), S([28.00, 43.00, 56.34]), S([28.00, 45.00, 56.00]), S([25.81, 40.00, 49.00])]
+  },
+  {
+    slug: "infirmiere-auxiliaire", url: "/salaire-infirmiere-auxiliaire-quebec/", name: "infirmière auxiliaire", nameCap: "Infirmière auxiliaire", nameFull: "infirmière ou infirmier auxiliaire", cnp: "32101",
+    jb: "https://www.jobbank.gc.ca/marketreport/wages-occupation/4383/QC", qc: [24.44, 30.00, 35.12], ca: [25.19, 32.00, 38.60], hours: 37.5,
+    regions: [null, S([24.20, 29.77, 32.44]), S([24.94, 29.56, 36.14]), S([27.28, 34.36, 37.43, 1]), S([26.58, 33.29, 37.54, 1]), S([26.94, 32.00, 42.00]), S([25.00, 30.47, 35.22]), S([26.00, 32.00, 36.24]), S([25.00, 31.60, 33.00]), S([24.21, 30.00, 36.14]), S([24.00, 28.40, 34.00]), S([24.27, 27.92, 32.32]), S([24.94, 30.00, 33.33]), S([25.00, 30.00, 36.14]), S([26.94, 32.00, 42.00]), S([24.00, 30.00, 36.16]), S([25.63, 29.00, 36.00])]
+  },
+  {
+    slug: "enseignant", url: "/salaire-enseignant-quebec/", name: "enseignant", nameCap: "Enseignant", nameFull: "enseignant ou enseignante", cnp: "41220 et 41221",
+    jb: "https://www.jobbank.gc.ca/marketreport/wages-occupation/15904/QC", jb2: "https://www.jobbank.gc.ca/marketreport/wages-occupation/2196/QC",
+    qc: [29.01, 48.08, 60.24], qc2: [28.57, 47.44, 60.36], ca: [30.29, 48.08, 63.19],
+    scale: { y2425: [52799, 102857], y2526: [54119, 105432], y2627: [56013, 109121] },
+    regions: [S([29.11, 45.00, 59.29]), S([29.92, 46.27, 60.27, 1]), S([28.82, 46.33, 60.07, 1]), S([27.49, 44.64, 57.23, 1]), S([33.52, 46.79, 65.00]), S([34.23, 48.90, 74.74]), S([28.54, 46.66, 61.65, 1]), S([29.14, 46.43, 60.58, 1]), null, S([28.27, 43.98, 57.65, 1]), S([37.14, 45.07, 60.24]), S([28.22, 46.21, 60.61, 1]), S([26.83, 44.23, 60.24]), S([28.64, 48.46, 60.24, 1]), S([34.23, 48.90, 74.74]), S([32.50, 43.59, 60.51]), S([30.77, 49.42, 61.30])]
+  }
+];
+for (const j of SALARY_JOBS) {
+  j.annual = j.hours ? Math.round(j.qc[1] * j.hours * 52) : j.scale.y2526[0];
+  j.net = netPay(j.annual).net;
+}
+const jobBy = Object.fromEntries(SALARY_JOBS.map((j) => [j.slug, j]));
+const f$ = (n) => money(n, "fr"), fInt = (n) => mInt(n, "fr");
+const plainInt = (n) => Math.round(n).toLocaleString("fr-CA").replace(/ | /g, " ") + " $";
+function grossNetTable(rows) {
+  // rows: [{ label, annual }]
+  const r = rows.map((x) => { const n = netPay(x.annual); return `<tr><td>${x.label}</td><td>${fInt(x.annual)}</td><td>${fInt(n.net)}</td><td>${fInt(n.net / 12)}</td><td>${f$(r2(n.net / 26))}</td><td>${pct(n.rate, "fr", 1)}</td></tr>`; }).join("\n        ");
+  return `    <table class="data-table">
+      <thead><tr><th>Niveau</th><th>Brut / an</th><th>Net / an</th><th>Net / mois</th><th>Net / 2 sem.</th><th>Retenues</th></tr></thead>
+      <tbody>
+        ${r}
+      </tbody>
+    </table>`;
+}
+function periodTable(j, annual) {
+  const n = netPay(annual), h = j.hours || 40;
+  return `    <table class="data-table">
+      <thead><tr><th>Période</th><th>Brut</th><th>Net</th></tr></thead>
+      <tbody>
+        <tr><td>Par année</td><td>${fInt(annual)}</td><td>${fInt(n.net)}</td></tr>
+        <tr><td>Par mois</td><td>${fInt(annual / 12)}</td><td>${fInt(n.net / 12)}</td></tr>
+        <tr><td>Aux deux semaines</td><td>${f$(r2(annual / 26))}</td><td>${f$(r2(n.net / 26))}</td></tr>
+${j.scale ? "" : `        <tr><td>Par heure (${String(h).replace(".", ",")}&nbsp;h × 52)</td><td>${f$(r2(annual / (h * 52)))}</td><td>${f$(r2(n.net / (h * 52)))}</td></tr>`}
+      </tbody>
+    </table>`;
+}
+function regionTable(j) {
+  const h = j.hours || 40;
+  const net = !j.scale;
+  const rows = REGIONS.map((name, i) => { const r = j.regions[i]; if (!r) return `<tr><td>${name}</td><td colspan="3">non publié</td>${net ? "<td>–</td>" : ""}</tr>`; const a = Math.round(r[1] * h * 52); return `<tr><td>${name}${r[3] ? "*" : ""}</td><td>${f$(r[0])}</td><td><b>${f$(r[1])}</b></td><td>${f$(r[2])}</td>${net ? `<td>${fInt(netPay(a).net)}</td>` : ""}</tr>`; }).join("\n        ");
+  return `    <table class="data-table">
+      <thead><tr><th>Région</th><th>Bas</th><th>Médian</th><th>Haut</th>${net ? "<th>Net / an (médian)</th>" : ""}</tr></thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>`;
+}
+const salLinks = (j) => `<a href="${SAL_HUB}">salaires au Québec par métier</a>`;
+const jbSrc = (j, url = j.jb) => `<a href="${url}" rel="noopener">Guichet-Emplois, CNP ${j.cnp.split(" ")[0] === j.cnp ? j.cnp : j.cnp}</a>`;
+const ASSUME = (h) => `Hypothèses du calcul net&nbsp;: ${String(h).replace(".", ",")}&nbsp;h par semaine pendant 52 semaines, personne seule, revenu d'emploi seulement, crédits de base, paramètres fiscaux 2026 (impôt fédéral et du Québec, RRQ, assurance-emploi, RQAP). Pas de primes, d'heures supplémentaires ni de cotisation à un régime de retraite.`;
+
+/* Page-specific prose and FAQs (each page has its own text; the build checks overlap ≤ 20 %). */
+const SAL_TEXT = {
+  pharmacien: (j) => {
+    const lo = Math.round(j.qc[0] * 2080), hi = Math.round(j.qc[2] * 2080), on = netPay(Math.round(j.ca[1] * 2080));
+    return {
+      body: `
+    <h2 id="ph-pub">Pharmacien en établissement de santé : l'échelle de l'APES</h2>
+    <p>En CISSS, en CIUSSS ou à l'hôpital, le pharmacien est payé selon l'entente entre l'Association des pharmaciens des établissements de santé (APES) et le ministère de la Santé. La rémunération dépend de l'échelon (9 échelons pour le titre Pharmacien II), pas de la négociation individuelle. Taux horaires publiés par le Comité patronal de négociation du secteur de la santé (base 40&nbsp;h/semaine)&nbsp;:</p>
+    <table class="data-table">
+      <thead><tr><th>Période</th><th>Titre</th><th>Échelon 1</th><th>Échelon 9</th></tr></thead>
+      <tbody>
+        <tr><td>1<sup>er</sup> avril 2025 – 30 mars 2026</td><td>1320 Pharmacien II</td><td>52,12&nbsp;$</td><td>65,81&nbsp;$</td></tr>
+        <tr><td>1<sup>er</sup> avril – 28 juin 2026</td><td>1320 Pharmacien II</td><td>53,48&nbsp;$</td><td>67,53&nbsp;$</td></tr>
+        <tr><td>29 juin 2026 – 31 mars 2027</td><td>1320 Pharmacien II</td><td>58,79&nbsp;$</td><td>74,24&nbsp;$</td></tr>
+        <tr><td>29 juin 2026 – 31 mars 2027</td><td>1319 Pharmacien I</td><td>53,48&nbsp;$</td><td>67,53&nbsp;$</td></tr>
+      </tbody>
+    </table>
+    <p>Au sommet de l'échelle Pharmacien II depuis le 29 juin 2026, 74,24&nbsp;$ × 2&nbsp;080&nbsp;h = ${fInt(74.24 * 2080)} brut, soit environ ${fInt(netPay(Math.round(74.24 * 2080)).net)} net. Le document distingue depuis cette date deux titres (Pharmacien I et Pharmacien II)&nbsp;; votre employeur confirme lequel s'applique.</p>
+    <p class="note">Source&nbsp;: <a href="https://cpnsss.gouv.qc.ca/fileadmin/fichiers/Nomenclature/Categorie_5/Echelles_Salariales_Pharmaciens_vae.pdf" rel="noopener">CPNSSS, échelles salariales des pharmaciens (APES)</a>, consulté le 2 décembre 2026.</p>
+    <h2 id="ph-comm">Pharmacie communautaire : pourquoi l'écart entre bas et haut</h2>
+    <p>En pharmacie de quartier, le salarié négocie son taux avec le propriétaire&nbsp;; le pharmacien propriétaire, lui, tire son revenu des profits de la pharmacie, ce que le Guichet-Emplois ne mesure pas. D'où une fourchette large&nbsp;: au bas (${f$(j.qc[0])}/h), ${fInt(lo)} brut par année; au haut (${f$(j.qc[2])}/h), ${fInt(hi)}. Ailleurs au Canada, la médiane est plus basse (${f$(j.ca[1])}/h, environ ${fInt(on.net)} net à 40&nbsp;h).</p>`,
+      faqs: [
+        { q: "Combien gagne un pharmacien au Québec par année?", a: `Environ ${fInt(j.annual)} brut par année au salaire horaire médian de ${f$(j.qc[1])} (40&nbsp;h × 52 semaines), selon le Guichet-Emplois, soit près de ${fInt(j.net)} net après impôts et cotisations.` },
+        { q: "Quel est le salaire d'un pharmacien à l'heure au Québec?", a: `Le salaire horaire médian est de ${f$(j.qc[1])}; le bas de la fourchette est de ${f$(j.qc[0])} et le haut de ${f$(j.qc[2])} (Guichet-Emplois, période 2024-2025).` },
+        { q: "Combien gagne un pharmacien à l'hôpital au Québec?", a: "Selon l'échelle APES publiée par le CPNSSS, de 58,79&nbsp;$ à 74,24&nbsp;$ de l'heure pour le titre Pharmacien II depuis le 29 juin 2026, selon l'échelon; le titre Pharmacien I va de 53,48&nbsp;$ à 67,53&nbsp;$." },
+        { q: "Quel est le salaire net d'un pharmacien au Québec?", a: `Environ ${fInt(j.net)} par année, ou ${fInt(j.net / 12)} par mois, pour ${fInt(j.annual)} brut, selon notre calculateur 2026 (impôt fédéral et du Québec, RRQ, AE, RQAP).` },
+        { q: "Où un pharmacien gagne-t-il le plus au Québec?", a: "Selon le Guichet-Emplois, les médianes régionales les plus élevées sont en Montérégie (66,00&nbsp;$/h), puis à Montréal et en Outaouais (65,00&nbsp;$/h). Plusieurs régions sont des estimations du modèle de petites régions." },
+        { q: "Un pharmacien gagne-t-il plus au Québec qu'ailleurs au Canada?", a: `Oui, à la médiane&nbsp;: ${f$(j.qc[1])}/h au Québec contre ${f$(j.ca[1])}/h pour l'ensemble du Canada, selon le Guichet-Emplois (2024-2025).` }
+      ]
+    };
+  },
+  ambulancier: (j) => ({
+    body: `
+    <h2 id="amb-cct">Paramédic au Québec : conventions collectives en renouvellement</h2>
+    <p>Les techniciens ambulanciers paramédics travaillent pour des entreprises ambulancières ou des coopératives sous contrat avec le réseau de la santé, et leur salaire suit une échelle par années d'expérience négociée à l'échelle provinciale. Les conventions étant échues, Québec a annoncé en juillet 2026 des ententes de principe (notamment avec la FSSS-CSN et la Fraternité des travailleurs et travailleuses du préhospitalier). Aucune nouvelle échelle officielle n'était publiée au 2 décembre 2026&nbsp;: cette page s'appuie donc uniquement sur les salaires observés du Guichet-Emplois. Elle sera mise à jour lorsque les nouvelles échelles seront publiées.</p>
+    <h2 id="amb-why">Pourquoi les régions paient-elles plus que la médiane provinciale?</h2>
+    <p>La médiane du Québec (${f$(j.qc[1])}/h) provient de l'Enquête sur la population active, alors que la plupart des médianes régionales (marquées d'un astérisque) viennent d'un modèle d'estimation pour petites régions. Les deux méthodes ne donnent pas exactement le même résultat&nbsp;: comparez les régions entre elles plutôt qu'avec la médiane provinciale. Les gardes de nuit, de fin de semaine et les heures supplémentaires, fréquentes dans le préhospitalier, ne sont pas comprises dans les calculs nets ci-dessus.</p>
+    <p class="note">Ententes de principe&nbsp;: <a href="https://www.quebec.ca/nouvelles/actualites/details/negociations-pour-le-renouvellement-des-conventions-collectives-dans-le-secteur-des-services-prehospitaliers-durgence-quebec-annonce-une-entente-de-principe-avec-la-federation-de-la-sante-et-des-services-sociaux-72088" rel="noopener">Québec.ca, services préhospitaliers d'urgence</a>, consulté le 2 décembre 2026.</p>`,
+    faqs: [
+      { q: "Combien gagne un ambulancier au Québec?", a: `Le salaire médian d'un ambulancier paramédic est de ${f$(j.qc[1])} de l'heure, soit environ ${fInt(j.annual)} brut par année à 40&nbsp;h par semaine (Guichet-Emplois, 2024-2025).` },
+      { q: "Quel est le salaire net d'un paramédic au Québec?", a: `Environ ${fInt(j.net)} net par année (${fInt(j.net / 12)} par mois) pour ${fInt(j.annual)} brut, selon notre calcul 2026 avant primes et heures supplémentaires.` },
+      { q: "Quel est le salaire d'un ambulancier débutant au Québec?", a: `Le bas de la fourchette du Guichet-Emplois est de ${f$(j.qc[0])} de l'heure, soit environ ${fInt(Math.round(j.qc[0] * 2080))} brut par année à temps plein. Le taux exact dépend de l'échelle de la convention collective, en renouvellement.` },
+      { q: "Combien gagne un paramédic à Montréal?", a: "La médiane estimée à Montréal est de 36,26&nbsp;$ de l'heure (bas 28,07&nbsp;$, haut 43,25&nbsp;$), selon le modèle de petites régions du Guichet-Emplois." },
+      { q: "Les ambulanciers ont-ils eu une augmentation en 2026?", a: "Québec a annoncé des ententes de principe en juillet 2026, mais les nouvelles échelles n'étaient pas publiées officiellement au 2 décembre 2026. Les chiffres de cette page sont ceux du Guichet-Emplois." },
+      { q: "Un paramédic gagne-t-il moins au Québec qu'ailleurs au Canada?", a: `À la médiane, oui&nbsp;: ${f$(j.qc[1])}/h au Québec contre ${f$(j.ca[1])}/h pour le Canada (Guichet-Emplois, 2024-2025).` }
+    ]
+  }),
+  infirmiere: (j) => ({
+    body: `
+    <h2 id="inf-fiq">Échelle salariale des infirmières (convention FIQ 2024-2028)</h2>
+    <p>Dans le réseau public, le taux horaire d'une infirmière dépend de son titre d'emploi et de son échelon (un par année d'expérience reconnue). Taux publiés par la FIQ, version incluant l'ajustement à l'inflation, pour la période du 1<sup>er</sup> avril 2026 au 31 mars 2027 (37,5&nbsp;h/semaine)&nbsp;:</p>
+    <table class="data-table">
+      <thead><tr><th>Titre d'emploi</th><th>Échelon 1</th><th>Échelon 18</th><th>Brut / an (échelon 18)</th></tr></thead>
+      <tbody>
+        <tr><td>2471 Infirmière (DEC)</td><td>29,61&nbsp;$</td><td>47,48&nbsp;$</td><td>${fInt(47.48 * 1950)}</td></tr>
+        <tr><td>1911 Infirmière clinicienne (baccalauréat)</td><td>31,06&nbsp;$</td><td>55,04&nbsp;$</td><td>${fInt(55.04 * 1950)}</td></tr>
+      </tbody>
+    </table>
+    <p>Une infirmière technicienne qui débute à 29,61&nbsp;$ gagne ${fInt(29.61 * 1950)} brut sur une année complète, soit ${fInt(netPay(Math.round(29.61 * 1950)).net)} net; au dernier échelon, ${fInt(netPay(Math.round(47.48 * 1950)).net)} net. Le baccalauréat (clinicienne) ajoute jusqu'à 7,56&nbsp;$ l'heure au sommet de l'échelle. Les primes de soir, de nuit, de fin de semaine et de soins critiques s'ajoutent, mais ne sont pas incluses ici.</p>
+    <p class="note">Source&nbsp;: <a href="https://www.fiqsante.qc.ca/wp-content/uploads/2026/10/echelles-salariales-24-28-fr-ipc.pdf" rel="noopener">FIQ, échelles salariales 2024-2028 (avec ajustement IPC)</a>, consulté le 2 décembre 2026.</p>`,
+    faqs: [
+      { q: "Combien gagne une infirmière au Québec par année?", a: `Environ ${fInt(j.annual)} brut à la médiane de ${f$(j.qc[1])} l'heure (37,5&nbsp;h × 52 semaines, Guichet-Emplois), soit environ ${fInt(j.net)} net.` },
+      { q: "Quel est le salaire d'une infirmière qui commence au Québec?", a: `À l'échelon 1 de la convention FIQ, 29,61&nbsp;$ l'heure depuis le 1<sup>er</sup> avril 2026 (infirmière) et 31,06&nbsp;$ (clinicienne), soit ${fInt(29.61 * 1950)} et ${fInt(31.06 * 1950)} brut par année à 37,5&nbsp;h.` },
+      { q: "Combien gagne une infirmière clinicienne au Québec?", a: "De 31,06&nbsp;$ à 55,04&nbsp;$ de l'heure selon l'échelon (FIQ, 2026-2027), soit jusqu'à environ 107&nbsp;300&nbsp;$ brut par année au sommet de l'échelle, avant les primes." },
+      { q: "Quel est le salaire net d'une infirmière au Québec?", a: `À ${fInt(j.annual)} brut, il reste environ ${fInt(j.net)} par année, ou ${f$(r2(j.net / 26))} aux deux semaines, après impôts, RRQ, AE et RQAP (calcul 2026).` },
+      { q: "Combien d'échelons y a-t-il pour une infirmière?", a: "Dix-huit échelons pour les titres infirmière (2471) et infirmière clinicienne (1911) dans l'échelle FIQ 2024-2028; on monte généralement d'un échelon par année d'expérience." },
+      { q: "Où une infirmière gagne-t-elle le plus au Québec?", a: "En Outaouais, selon le Guichet-Emplois&nbsp;: médiane de 45,00&nbsp;$ l'heure, devant Chaudière-Appalaches (44,37&nbsp;$) et la Côte-Nord (43,00&nbsp;$)." }
+    ]
+  }),
+  "infirmiere-auxiliaire": (j) => ({
+    body: `
+    <h2 id="aux-fiq">Échelle de l'infirmière auxiliaire : 12 échelons</h2>
+    <p>L'infirmière auxiliaire (titre 3455, formation professionnelle en santé, assistance et soins infirmiers) a sa propre échelle, plus courte que celle de l'infirmière&nbsp;: 12 échelons au lieu de 18. Depuis le 1<sup>er</sup> avril 2026, le taux va de <b>27,78&nbsp;$</b> à <b>37,08&nbsp;$</b> l'heure (FIQ, avec ajustement à l'inflation, 37,5&nbsp;h/semaine).</p>
+    <table class="data-table">
+      <thead><tr><th>Échelon</th><th>Taux horaire</th><th>Brut / an</th><th>Net / an</th></tr></thead>
+      <tbody>
+        <tr><td>1 (débutante)</td><td>27,78&nbsp;$</td><td>${fInt(27.78 * 1950)}</td><td>${fInt(netPay(Math.round(27.78 * 1950)).net)}</td></tr>
+        <tr><td>12 (sommet)</td><td>37,08&nbsp;$</td><td>${fInt(37.08 * 1950)}</td><td>${fInt(netPay(Math.round(37.08 * 1950)).net)}</td></tr>
+      </tbody>
+    </table>
+    <p>Avant le 1<sup>er</sup> avril 2026, la même échelle allait de 27,07&nbsp;$ à 36,14&nbsp;$&nbsp;: l'augmentation au sommet est donc de 0,94&nbsp;$ l'heure, environ ${fInt(0.94 * 1950)} brut par année. Dans le privé (CHSLD privés non conventionnés, agences, cliniques), le salaire est négocié avec l'employeur, ce qui explique les écarts régionaux du Guichet-Emplois.</p>
+    <h2 id="aux-vs">Infirmière auxiliaire ou infirmière : quel écart de salaire?</h2>
+    <p>À la médiane du Guichet-Emplois, l'infirmière auxiliaire gagne ${f$(j.qc[1])} l'heure contre ${f$(jobBy.infirmiere.qc[1])} pour l'infirmière, soit ${fInt((jobBy.infirmiere.qc[1] - j.qc[1]) * 1950)} brut de moins par année à 37,5&nbsp;h et environ ${fInt(jobBy.infirmiere.net - j.net)} de moins après impôts. Voir le <a href="${jobBy.infirmiere.url}">salaire d'une infirmière au Québec</a>.</p>
+    <p class="note">Source&nbsp;: <a href="https://www.fiqsante.qc.ca/wp-content/uploads/2026/10/echelles-salariales-24-28-fr-ipc.pdf" rel="noopener">FIQ, échelles salariales 2024-2028 (avec ajustement IPC)</a>, consulté le 2 décembre 2026.</p>`,
+    faqs: [
+      { q: "Combien gagne une infirmière auxiliaire au Québec?", a: `Le salaire horaire médian est de ${f$(j.qc[1])} (Guichet-Emplois, 2024-2025), soit ${fInt(j.annual)} brut par année à 37,5&nbsp;h et environ ${fInt(j.net)} net.` },
+      { q: "Quel est le salaire d'une infirmière auxiliaire en 2026?", a: "Dans le réseau public, de 27,78&nbsp;$ à 37,08&nbsp;$ de l'heure depuis le 1<sup>er</sup> avril 2026 selon les 12 échelons de la convention FIQ (avec ajustement à l'inflation)." },
+      { q: "Combien gagne une infirmière auxiliaire par semaine?", a: `À la médiane de ${f$(j.qc[1])} × 37,5&nbsp;h, ${f$(r2(j.qc[1] * 37.5))} brut par semaine, soit environ ${f$(r2(j.net / 52))} net.` },
+      { q: "Quel est le salaire net d'une infirmière auxiliaire?", a: `Environ ${fInt(j.net / 12)} net par mois (${fInt(j.net)} par année) pour ${fInt(j.annual)} brut, selon notre calcul 2026.` },
+      { q: "Où une infirmière auxiliaire est-elle la mieux payée?", a: "Au Centre-du-Québec (médiane estimée de 34,36&nbsp;$ l'heure) et en Chaudière-Appalaches (33,29&nbsp;$), selon le Guichet-Emplois; la Mauricie est la plus basse (27,92&nbsp;$)." },
+      { q: "Combien d'échelons pour une infirmière auxiliaire?", a: "Douze échelons dans l'échelle FIQ 2024-2028 (titre 3455), contre 18 pour l'infirmière." }
+    ]
+  }),
+  enseignant: (j) => {
+    const [a, b] = j.scale.y2526, [c, d] = j.scale.y2627;
+    return {
+      body: `
+    <h2 id="ens-ech">Échelle salariale unique des enseignants 2025-2026 (16 échelons)</h2>
+    <p>Au primaire comme au secondaire, l'enseignant du réseau public est payé selon une échelle unique de 16 échelons prévue à l'entente nationale 2023-2028 (clause 6-5.03). Chaque nouvelle échelle entre en vigueur le 141<sup>e</sup> jour de travail de l'année scolaire, vers la fin mars&nbsp;:</p>
+    <table class="data-table">
+      <thead><tr><th>En vigueur à partir du 141<sup>e</sup> jour de</th><th>Échelon 1</th><th>Échelon 16</th><th>Net échelon 1</th><th>Net échelon 16</th></tr></thead>
+      <tbody>
+        <tr><td>2024-2025</td><td>${fInt(j.scale.y2425[0])}</td><td>${fInt(j.scale.y2425[1])}</td><td>${fInt(netPay(j.scale.y2425[0]).net)}</td><td>${fInt(netPay(j.scale.y2425[1]).net)}</td></tr>
+        <tr><td>2025-2026</td><td>${fInt(a)}</td><td>${fInt(b)}</td><td>${fInt(netPay(a).net)}</td><td>${fInt(netPay(b).net)}</td></tr>
+        <tr><td>2026-2027</td><td>${fInt(c)}</td><td>${fInt(d)}</td><td>${fInt(netPay(c).net)}</td><td>${fInt(netPay(d).net)}</td></tr>
+      </tbody>
+    </table>
+    <p>Ces montants sont ceux de l'entente, avant l'ajustement lié à l'inflation&nbsp;: Québec indique que les échelles des conventions comportant une clause IPC sont majorées de 0,11&nbsp;% rétroactivement au 31 mars 2026. Le net est calculé avec les paramètres fiscaux 2026, sans la cotisation au régime de retraite (RREGOP), qui réduit encore la paie.</p>
+    <p class="note">Sources&nbsp;: <a href="https://cpn.gouv.qc.ca/wp-content/uploads/sites/2/2025/11/2026-02-04_FSE-CSQ_EntNat_2023-2028_INTERACTIVE_A1_final.pdf" rel="noopener">Entente nationale FSE-CSQ 2023-2028, clause 6-5.03 (CPN)</a>; <a href="https://www.quebec.ca/gouvernement/travailler-gouvernement/echelles-traitement" rel="noopener">Québec.ca, échelles de traitement (majoration de 0,11&nbsp;%)</a>, consultés le 2 décembre 2026.</p>
+    <h2 id="ens-jb">Primaire ou secondaire : salaires observés</h2>
+    <p>Le Guichet-Emplois publie un taux horaire, calculé sur les heures déclarées&nbsp;; il sert à comparer, pas à reconstituer un salaire annuel d'enseignant.</p>
+    <table class="data-table">
+      <thead><tr><th>Ordre d'enseignement</th><th>Bas</th><th>Médian</th><th>Haut</th></tr></thead>
+      <tbody>
+        <tr><td>Secondaire (CNP 41220)</td><td>${f$(j.qc[0])}</td><td>${f$(j.qc[1])}</td><td>${f$(j.qc[2])}</td></tr>
+        <tr><td>Primaire et préscolaire (CNP 41221)</td><td>${f$(j.qc2[0])}</td><td>${f$(j.qc2[1])}</td><td>${f$(j.qc2[2])}</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Sources&nbsp;: <a href="${j.jb}" rel="noopener">Guichet-Emplois, CNP 41220</a> et <a href="${j.jb2}" rel="noopener">CNP 41221</a>, salaires mis à jour le 18 novembre 2026 (période 2024-2025).</p>`,
+      faqs: [
+        { q: "Combien gagne un enseignant au Québec?", a: `De ${fInt(a)} à ${fInt(b)} brut par année en 2025-2026 selon l'échelon (échelle unique de 16 échelons), soit de ${fInt(netPay(a).net)} à ${fInt(netPay(b).net)} net selon notre calcul 2026.` },
+        { q: "Quel est le salaire d'un enseignant au secondaire au Québec?", a: `Le même que celui du primaire&nbsp;: l'échelle est unique, de ${fInt(a)} à ${fInt(b)} en 2025-2026. Le Guichet-Emplois observe une médiane de ${f$(j.qc[1])} de l'heure au secondaire.` },
+        { q: "Combien gagne un enseignant qui commence?", a: `L'échelon 1 est de ${fInt(a)} brut par année depuis le 141<sup>e</sup> jour de 2025-2026 et passe à ${fInt(c)} au 141<sup>e</sup> jour de 2026-2027, avant la majoration de 0,11&nbsp;% liée à l'inflation.` },
+        { q: "Combien gagne un enseignant au maximum de l'échelle?", a: `${fInt(b)} brut à l'échelon 16 en 2025-2026, puis ${fInt(d)} en 2026-2027, soit environ ${fInt(netPay(d).net)} net par année.` },
+        { q: "Combien y a-t-il d'échelons pour un enseignant au Québec?", a: "Seize. L'entente nationale 2023-2028 (clause 6-5.03) prévoit une échelle unique de 16 échelons pour le personnel enseignant." },
+        { q: "Quand les enseignants reçoivent-ils leur augmentation?", a: "Le 141<sup>e</sup> jour de travail de chaque année scolaire, soit vers la fin du mois de mars, selon l'entente nationale 2023-2028." },
+        { q: "Quel est le salaire net d'un enseignant par paie?", a: `À l'échelon 1 (${fInt(a)}), environ ${f$(r2(netPay(a).net / 26))} net aux deux semaines; à l'échelon 16 (${fInt(b)}), environ ${f$(r2(netPay(b).net / 26))}, avant la cotisation au RREGOP.` }
+      ]
+    };
+  }
+};
+
+/* Per-job wording for the shared skeleton, so no two pages read alike (similarity check ≤ 20 %). */
+const SAL_COPY = {
+  pharmacien: (j, n) => ({
+    intro: `Le salaire médian d'un pharmacien au Québec est de <b>${f$(j.qc[1])} de l'heure</b> (Guichet-Emplois), soit <b>${fInt(j.annual)} brut</b> par année à 40&nbsp;h par semaine et environ <b>${fInt(j.net)} net</b> une fois retirés l'impôt fédéral, l'impôt du Québec, la RRQ, l'AE et le RQAP (calcul 2026). Retour aux ${salLinks(j)}.`,
+    assume: "Net calculé sur 2&nbsp;080&nbsp;heures (40&nbsp;h × 52), comme l'échelle APES, pour un salarié seul sans REER ni primes; règles fiscales 2026.",
+    h2: "Pharmacien : du bas au haut de la fourchette, brut puis net",
+    h3: "Le salaire médian de pharmacien découpé par période",
+    reg: "Montréal, l'Outaouais et la Montérégie affichent les médianes les plus hautes; ailleurs, la plupart des chiffres sont modélisés (astérisque). Net annuel&nbsp;: médiane régionale × 2&nbsp;080&nbsp;h.",
+    net: `Un pharmacien paie déjà le taux marginal élevé&nbsp;: au-delà de 132&nbsp;245&nbsp;$ de revenu imposable, le Québec prélève 25,75&nbsp;% (voir les <a href="/tranches-imposition-quebec/">tranches d'imposition 2026</a>). Effet sur le net, de ${fInt(j.annual - 10000)} à ${fInt(j.annual + 10000)}&nbsp;:`,
+    calc: `Le calculateur qui suit part de ${fInt(j.annual)}; changez le montant pour votre propre contrat de pharmacie ou d'établissement, ou passez au <a href="/calcul-impot-quebec/">calcul d'impôt</a> pour le détail fédéral et provincial. Le <a href="/calcul-salaire-net-quebec/">calculateur de salaire net</a> accepte aussi un taux horaire.`
+  }),
+  ambulancier: (j) => ({
+    intro: `Un ambulancier paramédic gagne une médiane de <b>${f$(j.qc[1])} l'heure</b> au Québec selon le Guichet-Emplois&nbsp;: <b>${fInt(j.annual)} brut</b> sur une année de 40&nbsp;heures par semaine, ou près de <b>${fInt(j.net)} net</b> après impôts et cotisations (RRQ, assurance-emploi, RQAP), selon notre calcul 2026. Les autres métiers sont dans les ${salLinks(j)}.`,
+    assume: "Temps plein théorique de 40&nbsp;h par semaine; les horaires de faction, la nuit et le temps supplémentaire, courants chez les paramédics, ne sont pas inclus. Contribuable seul, paramètres 2026.",
+    h2: "Paramédic : salaire selon le niveau, avant et après retenues",
+    h3: "Paie d'un paramédic à la médiane : mensuelle, bimensuelle, horaire",
+    reg: "Comparez surtout les régions entre elles&nbsp;: Outaouais, Lanaudière et les Laurentides mènent selon les estimations; la Côte-Nord et le Nord-du-Québec n'ont pas de donnée publiée. Le net est calculé sur 40&nbsp;h.",
+    net: `Pour un paramédic, quelques milliers de dollars de temps supplémentaire changent la donne&nbsp;: voici le net si la paie annuelle se situe entre ${fInt(j.annual - 10000)} et ${fInt(j.annual + 10000)}.`,
+    calc: `Ajoutez vos heures de garde ou de temps supplémentaire au montant prérempli (${fInt(j.annual)}) pour voir votre paie nette réelle. Le <a href="/calcul-salaire-net-quebec/">calcul du salaire net</a> accepte un taux horaire et le <a href="/calcul-impot-quebec/">calcul d'impôt Québec</a> détaille les deux paliers.`
+  }),
+  infirmiere: (j) => ({
+    intro: `En 2026, une infirmière au Québec touche une médiane de <b>${f$(j.qc[1])}/h</b>, selon les données du Guichet-Emplois. Sur la semaine de 37,5&nbsp;heures de la convention FIQ, cela donne <b>${fInt(j.annual)} brut</b> par année et environ <b>${fInt(j.net)} net</b> (impôts, RRQ, AE et RQAP retirés, calcul 2026). Tous les métiers&nbsp;: ${salLinks(j)}.`,
+    assume: "Base de 1&nbsp;950&nbsp;heures par année (37,5&nbsp;h × 52), celle des échelles FIQ; primes de quart et heures supplémentaires exclues; une seule personne, crédits de base 2026.",
+    h2: "Infirmière : revenu brut et net, de la débutante à l'expérimentée",
+    h3: "Ce qu'une infirmière reçoit au salaire médian, période par période",
+    reg: "Taux d'infirmière relevés dans chaque région par l'Enquête sur la population active (aucune estimation modélisée ici). Le net annuel suppose 37,5&nbsp;h sur 52 semaines.",
+    net: `Les primes de nuit ou de fin de semaine montent le revenu d'une infirmière&nbsp;: ce tableau montre combien il en reste de ${fInt(j.annual - 10000)} à ${fInt(j.annual + 10000)} brut.`,
+    calc: `Le calculateur ci-dessous démarre à ${fInt(j.annual)}&nbsp;; remplacez par votre échelon ou votre taux horaire avec primes. Voyez aussi le <a href="/calcul-salaire-net-quebec/">salaire net en général</a> et le <a href="/calcul-impot-quebec/">calcul d'impôt</a>.`
+  }),
+  "infirmiere-auxiliaire": (j) => ({
+    intro: `La médiane du Guichet-Emplois pour une infirmière auxiliaire au Québec est de <b>${f$(j.qc[1])} par heure</b>&nbsp;; à 37,5&nbsp;h par semaine toute l'année, cela représente <b>${fInt(j.annual)} brut</b> et autour de <b>${fInt(j.net)} net</b> après impôts fédéral et provincial, RRQ, AE et RQAP (paramètres 2026). Comparez avec les ${salLinks(j)}.`,
+    assume: "Semaine de 37,5&nbsp;h (base des taux FIQ) sur 52 semaines; travailleuse seule, sans primes ni régime de retraite; impôt et cotisations 2026.",
+    h2: "Infirmière auxiliaire : bas, médian et haut du marché",
+    h3: "Découpage de la paie médiane d'une infirmière auxiliaire",
+    reg: "Les écarts régionaux de l'infirmière auxiliaire sont plus étroits que ceux de l'infirmière; certaines médianes (astérisque) sont des estimations. Net&nbsp;: médiane × 37,5&nbsp;h × 52.",
+    net: `À la médiane, l'infirmière auxiliaire est juste sous la limite de la première tranche fédérale (14&nbsp;% jusqu'à 58&nbsp;523&nbsp;$)&nbsp;: sous ce seuil, 5&nbsp;000&nbsp;$ brut de plus laissent environ 3&nbsp;300&nbsp;$ net; au-dessus, environ 2&nbsp;900&nbsp;$. De ${fInt(j.annual - 10000)} à ${fInt(j.annual + 10000)}&nbsp;:`,
+    calc: `Le calculateur est réglé sur ${fInt(j.annual)}; tapez votre taux horaire et 37,5&nbsp;heures, ou consultez le <a href="/calcul-salaire-net-quebec/">calcul du salaire net</a> et le <a href="/calcul-impot-quebec/">calcul d'impôt Québec</a>.`
+  }),
+  enseignant: (j) => {
+    const [a, b] = j.scale.y2526;
+    return {
+      intro: `Un enseignant du réseau public québécois gagne de <b>${fInt(a)} à ${fInt(b)} brut</b> par année en 2025-2026 selon l'échelle unique de l'entente nationale, soit de <b>${fInt(netPay(a).net)} à ${fInt(netPay(b).net)} net</b> selon notre calculateur 2026. Autres professions&nbsp;: ${salLinks(j)}.`,
+      assume: "Salaire annuel de l'échelle (pas de taux horaire), enseignant seul, crédits de base 2026; la cotisation au RREGOP n'est pas soustraite.",
+      h2: "Enseignant : brut et net à l'entrée et au sommet de l'échelle",
+      h3: "Le premier échelon d'un enseignant, par mois et par paie",
+      reg: "Pour les régions, seul le taux horaire des enseignants du secondaire est publié par le Guichet-Emplois; il reflète les heures déclarées et ne se convertit pas en salaire annuel.",
+      net: `D'un échelon à l'autre, l'enseignant voit son net grimper moins vite que son brut. À partir de ${fInt(a)}&nbsp;:`,
+      calc: `Inscrivez votre échelon dans le calculateur (prérempli à ${fInt(a)}). Pour une suppléance payée à la journée, utilisez le <a href="/calcul-salaire-net-quebec/">calcul du salaire net</a> avec la fréquence voulue; le <a href="/calcul-impot-quebec/">calcul d'impôt</a> sépare le fédéral du provincial.`
+    };
+  }
+};
+
+function salaryJobPage(j) {
+  const t = SAL_TEXT[j.slug](j), C = SAL_COPY[j.slug](j);
+  const teacher = !!j.scale;
+  const h = j.hours || 40;
+  const annual = j.annual;
+  const title = teacher
+    ? `Salaire enseignant au Québec 2026 : ${plainInt(j.scale.y2526[0])} à ${plainInt(j.scale.y2526[1])} brut, ${plainInt(netPay(j.scale.y2526[0]).net)} à ${plainInt(netPay(j.scale.y2526[1]).net)} net`
+    : `Salaire ${j.name} au Québec 2026 : ${plainInt(annual)} brut, ${plainInt(j.net)} net`;
+  const levels = teacher
+    ? [{ label: "Échelon 1 (2025-2026)", annual: j.scale.y2526[0] }, { label: "Échelon 16 (2025-2026)", annual: j.scale.y2526[1] }, { label: "Échelon 16 (2026-2027)", annual: j.scale.y2627[1] }]
+    : [{ label: `Bas (${f$(j.qc[0])}/h)`, annual: Math.round(j.qc[0] * h * 52) }, { label: `Médian (${f$(j.qc[1])}/h)`, annual }, { label: `Haut (${f$(j.qc[2])}/h)`, annual: Math.round(j.qc[2] * h * 52) }];
+  const after = [annual - 10000, annual - 5000, annual, annual + 5000, annual + 10000].map((g) => Math.round(g / 1000) * 1000);
+  const body = `
+  <div class="card info-card">
+    <div class="rate-pills">
+      <span class="pill">${teacher ? "Échelon 1" : "Médiane"} <b>${teacher ? fInt(j.scale.y2526[0]) : f$(j.qc[1]) + "/h"}</b></span>
+      <span class="pill">Brut <b>${fInt(annual)}</b></span>
+      <span class="pill">Net <b>${fInt(j.net)}</b></span>
+    </div>
+    <p>${C.assume}</p>
+  </div>
+  <section class="content" aria-labelledby="gn-${j.slug}">
+    <h2 id="gn-${j.slug}">${C.h2}</h2>
+${grossNetTable(levels)}
+    <h3>${C.h3}</h3>
+${periodTable(j, annual)}
+${t.body}
+    <h2 id="reg-${j.slug}">Salaire ${j.name} par région du Québec</h2>
+    <p>${C.reg}</p>
+${regionTable(j)}
+    <p class="note">${jbSrc(j)}, mise à jour du 18 novembre 2026 (période 2024-2025), consulté le 2 décembre 2026.</p>
+    <h2 id="net-${j.slug}">Salaire ${j.name} : combien après impôts?</h2>
+    <p>${C.net}</p>
+${payTableFor(after)}
+    <p>${C.calc}</p>
+  </section>
+  ${salaryCard("fr", { prefill: annual })}`;
+  return {
+    url: j.url, modified: DEC2, out: j.url.slice(1) + "index.html", lang: "fr", showCalc: false, extraJs: ["/assets/js/salary.js"],
+    featureList: ["Salaire brut et net", "Salaire par région", "Calculateur de salaire net prérempli"],
+    title, desc: teacher
+      ? `Salaire enseignant au Québec 2026 : de ${plainInt(j.scale.y2526[0])} à ${plainInt(j.scale.y2526[1])} brut (16 échelons), net calculé, primaire et secondaire, par région.`
+      : `Salaire ${j.name} au Québec 2026 : médiane de ${stripTags(f$(j.qc[1]))}/h (Guichet-Emplois), ${plainInt(annual)} brut, ${plainInt(j.net)} net. Par région et par mois.`,
+    h1: `Salaire ${j.name} au Québec 2026`,
+    intro: C.intro, crumbs: [{ name: "Accueil", href: "/" }, { name: "Salaires", href: SAL_HUB }, { name: `Salaire ${j.name}`, href: j.url }],
+    faqs: t.faqs, body
+  };
+}
+function payTableFor(grosses) {
+  const rows = grosses.map((g) => { const n = netPay(g); return `<tr><td>${fInt(g)}</td><td>${fInt(n.fed + n.qc)}</td><td>${fInt(n.qpp + n.ei + n.qpip)}</td><td><b>${fInt(n.net)}</b></td></tr>`; }).join("\n        ");
+  return `    <table class="data-table">
+      <thead><tr><th>Brut / an</th><th>Impôts</th><th>RRQ + AE + RQAP</th><th>Net / an</th></tr></thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>`;
+}
+for (const j of SALARY_JOBS) pages.push(salaryJobPage(j));
+
+/* average salary — Statistics Canada (LFS 14-10-0064-01 annual 2025; SEPH 14-10-0204-01 and 14-10-0223-01) */
+const AVG = { hourly: 35.05, hourly24: 33.84, median: 30.00, median24: 29.50, ftHourly: 37.28, ftMedian: 33.00, weekly: 1242.71, medWeekly: 1124.90, seph: 1256.69, seph24: 1207.71, seph2609: 1302.35 };
+const AVG_ANNUAL = Math.round(AVG.seph * 52), MED_ANNUAL = Math.round(AVG.medWeekly * 52);
+pages.push({
+  url: "/salaire-moyen-quebec/", modified: DEC2, out: "salaire-moyen-quebec/index.html", lang: "fr", showCalc: false, extraJs: ["/assets/js/salary.js"],
+  featureList: ["Salaire moyen et médian au Québec", "Brut et net", "Données de Statistique Canada"],
+  title: "Salaire moyen au Québec : 35,05 $/h et 1 256,69 $ par semaine (2025)",
+  desc: `Salaire moyen au Québec : 35,05 $/h en 2025 (médiane 30,00 $), 1 256,69 $/semaine (Statistique Canada), soit ${plainInt(AVG_ANNUAL)} brut et ${plainInt(netPay(AVG_ANNUAL).net)} net par an.`,
+  h1: "Salaire moyen au Québec",
+  intro: `Le salaire horaire moyen au Québec était de <b>35,05&nbsp;$</b> en 2025 et la rémunération hebdomadaire moyenne de <b>1&nbsp;256,69&nbsp;$</b> selon Statistique Canada, soit environ <b>${fInt(AVG_ANNUAL)} brut</b> par année (× 52, notre calcul) et <b>${fInt(netPay(AVG_ANNUAL).net)} net</b>. Comparez avec les <a href="${SAL_HUB}">salaires par métier</a>.`,
+  crumbs: [{ name: "Accueil", href: "/" }, { name: "Salaires", href: SAL_HUB }, { name: "Salaire moyen", href: "/salaire-moyen-quebec/" }],
+  faqs: [
+    { q: "Quel est le salaire moyen au Québec?", a: `35,05&nbsp;$ de l'heure en moyenne en 2025 pour l'ensemble des employés (Enquête sur la population active), et 1&nbsp;256,69&nbsp;$ par semaine selon l'enquête sur les salaires (EERH), soit environ ${fInt(AVG_ANNUAL)} par année.` },
+    { q: "Quel est le salaire médian au Québec?", a: `30,00&nbsp;$ de l'heure en 2025 (1&nbsp;124,90&nbsp;$ par semaine), selon Statistique Canada. La moitié des employés gagne moins, l'autre moitié plus&nbsp;: environ ${fInt(MED_ANNUAL)} par année.` },
+    { q: "Pourquoi le salaire moyen est-il plus élevé que le salaire médian?", a: "Parce que les salaires très élevés tirent la moyenne vers le haut, mais pas la médiane. Pour savoir ce que gagne un employé « typique », la médiane (30,00&nbsp;$/h en 2025) est plus représentative que la moyenne (35,05&nbsp;$/h)." },
+    { q: "Quel est le salaire moyen net au Québec?", a: `Environ ${fInt(netPay(AVG_ANNUAL).net)} net par année, soit ${fInt(netPay(AVG_ANNUAL).net / 12)} par mois, pour un salaire de ${fInt(AVG_ANNUAL)} brut (calcul 2026, personne seule).` },
+    { q: "Le salaire moyen a-t-il augmenté au Québec?", a: "Oui. Le salaire horaire moyen est passé de 33,84&nbsp;$ en 2024 à 35,05&nbsp;$ en 2025 (+3,6&nbsp;%), et la rémunération hebdomadaire moyenne de 1&nbsp;207,71&nbsp;$ à 1&nbsp;256,69&nbsp;$; elle atteignait 1&nbsp;302,35&nbsp;$ en septembre 2026 (désaisonnalisé)." },
+    { q: "Quel est le salaire moyen à temps plein au Québec?", a: "37,28&nbsp;$ de l'heure en moyenne et 33,00&nbsp;$ à la médiane pour les employés à temps plein en 2025, selon l'Enquête sur la population active." }
+  ],
+  body: `
+  <div class="card info-card">
+    <div class="rate-pills">
+      <span class="pill">Moyenne <b>35,05&nbsp;$/h</b></span>
+      <span class="pill">Médiane <b>30,00&nbsp;$/h</b></span>
+      <span class="pill">Semaine <b>1&nbsp;256,69&nbsp;$</b></span>
+    </div>
+    <p>Chiffres annuels 2025 de Statistique Canada pour le Québec, tous les employés et toutes les industries. Les montants annuels sont nos calculs (× 52 semaines ou × 2&nbsp;080&nbsp;h).</p>
+    <span class="updated">Données consultées le 2 décembre 2026</span>
+  </div>
+  <section class="content" aria-labelledby="avg-tab">
+    <h2 id="avg-tab">Salaire moyen et médian au Québec (2025)</h2>
+    <table class="data-table">
+      <thead><tr><th>Mesure</th><th>Valeur</th><th>Brut / an</th><th>Net / an</th></tr></thead>
+      <tbody>
+        <tr><td>Rémunération hebdomadaire moyenne (EERH)</td><td>${f$(AVG.seph)}</td><td>${fInt(AVG_ANNUAL)}</td><td>${fInt(netPay(AVG_ANNUAL).net)}</td></tr>
+        <tr><td>Salaire hebdomadaire moyen (EPA)</td><td>${f$(AVG.weekly)}</td><td>${fInt(AVG.weekly * 52)}</td><td>${fInt(netPay(Math.round(AVG.weekly * 52)).net)}</td></tr>
+        <tr><td>Salaire hebdomadaire médian (EPA)</td><td>${f$(AVG.medWeekly)}</td><td>${fInt(MED_ANNUAL)}</td><td>${fInt(netPay(MED_ANNUAL).net)}</td></tr>
+        <tr><td>Salaire horaire moyen</td><td>${f$(AVG.hourly)}</td><td>${fInt(AVG.hourly * 2080)}</td><td>${fInt(netPay(Math.round(AVG.hourly * 2080)).net)}</td></tr>
+        <tr><td>Salaire horaire médian</td><td>${f$(AVG.median)}</td><td>${fInt(AVG.median * 2080)}</td><td>${fInt(netPay(Math.round(AVG.median * 2080)).net)}</td></tr>
+        <tr><td>Temps plein&nbsp;: horaire moyen / médian</td><td>${f$(AVG.ftHourly)} / ${f$(AVG.ftMedian)}</td><td>${fInt(AVG.ftHourly * 2080)}</td><td>${fInt(netPay(Math.round(AVG.ftHourly * 2080)).net)}</td></tr>
+      </tbody>
+    </table>
+    <h2 id="avg-why">Moyenne ou médiane : laquelle utiliser?</h2>
+    <p>La moyenne additionne tous les salaires et divise par le nombre d'employés&nbsp;: quelques hauts salaires suffisent à la faire monter. La médiane coupe la population en deux. Au Québec en 2025, l'écart est de 5,05&nbsp;$ l'heure. Pour vous situer, comparez votre taux horaire à la médiane de 30,00&nbsp;$; pour un budget de ménage ou une moyenne d'industrie, la moyenne est la bonne mesure.</p>
+    <h2 id="avg-trend">Évolution</h2>
+    <ul class="benefits">
+      <li>Salaire horaire moyen&nbsp;: 33,84&nbsp;$ (2024) → 35,05&nbsp;$ (2025)</li>
+      <li>Salaire horaire médian&nbsp;: 29,50&nbsp;$ (2024) → 30,00&nbsp;$ (2025)</li>
+      <li>Rémunération hebdomadaire moyenne&nbsp;: 1&nbsp;207,71&nbsp;$ (2024) → 1&nbsp;256,69&nbsp;$ (2025) → 1&nbsp;302,35&nbsp;$ (septembre 2026, désaisonnalisé)</li>
+    </ul>
+    <h2 id="avg-jobs">Et par métier?</h2>
+    <p>${SALARY_JOBS.filter((j) => !j.scale).map((j) => `${j.nameCap}&nbsp;: médiane de ${f$(j.qc[1])}/h (<a href="${j.url}">salaire ${j.name}</a>)`).join("; ")}; enseignant&nbsp;: de ${fInt(jobBy.enseignant.scale.y2526[0])} à ${fInt(jobBy.enseignant.scale.y2526[1])} (<a href="${jobBy.enseignant.url}">salaire enseignant</a>).</p>
+    <p class="note">Sources&nbsp;: Statistique Canada, <a href="https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=1410006401" rel="noopener">tableau 14-10-0064-01</a> (Enquête sur la population active, 2025), <a href="https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=1410020401" rel="noopener">14-10-0204-01</a> (EERH, annuel 2025, heures supplémentaires incluses) et <a href="https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=1410022301" rel="noopener">14-10-0223-01</a> (mensuel désaisonnalisé), consultés le 2 décembre 2026. Net&nbsp;: notre calculateur 2026, personne seule, crédits de base.</p>
+  </section>
+  ${salaryCard("fr", { prefill: AVG_ANNUAL })}`
+});
+
+/* hub */
+pages.push({
+  url: SAL_HUB, modified: DEC2, out: "salaire-quebec/index.html", lang: "fr", showCalc: false, extraJs: ["/assets/js/salary.js"],
+  featureList: ["Salaires par métier, brut et net", "Sources officielles", "Calculateur de salaire net"],
+  title: "Salaires au Québec 2026 : brut et net par métier",
+  desc: `Salaires au Québec 2026, brut et net par métier : pharmacien ${plainInt(jobBy.pharmacien.annual)}, infirmière ${plainInt(jobBy.infirmiere.annual)}, enseignant, paramédic. Données officielles + net calculé.`,
+  h1: "Salaires au Québec 2026 : brut et net par métier",
+  intro: `Le salaire médian au Québec est de <b>30,00&nbsp;$ de l'heure</b> (Statistique Canada, 2025)&nbsp;; un pharmacien gagne une médiane de ${f$(jobBy.pharmacien.qc[1])}/h et une infirmière auxiliaire ${f$(jobBy["infirmiere-auxiliaire"].qc[1])}/h. Chaque page donne le brut officiel et le net calculé avec les paramètres 2026.`,
+  crumbs: [{ name: "Accueil", href: "/" }, { name: "Salaires", href: SAL_HUB }],
+  faqs: [
+    { q: "D'où viennent les salaires de ces pages?", a: "Uniquement de sources officielles&nbsp;: le Guichet-Emplois du gouvernement du Canada (salaires par profession et par région), les échelles publiées des conventions collectives du secteur public et Statistique Canada. Chaque page indique sa source et la date de consultation." },
+    { q: "Comment le salaire net est-il calculé?", a: "Avec notre calculateur 2026&nbsp;: impôt fédéral (après l'abattement du Québec de 16,5&nbsp;%), impôt du Québec, RRQ, assurance-emploi et RQAP, pour une personne seule avec les crédits de base." },
+    { q: "Quel métier paie le mieux parmi ceux-ci?", a: `Le pharmacien, avec une médiane de ${f$(jobBy.pharmacien.qc[1])} de l'heure (${fInt(jobBy.pharmacien.annual)} brut à 40&nbsp;h), selon le Guichet-Emplois.` },
+    { q: "Pourquoi un métier manque-t-il?", a: "Nous publions une page seulement quand un chiffre officiel existe. D'autres métiers seront ajoutés par lots." }
+  ],
+  body: `
+  <section class="content" aria-labelledby="hub-tab">
+    <h2 id="hub-tab">Salaire brut et net par métier (Québec, 2026)</h2>
+    <table class="data-table wrap">
+      <thead><tr><th>Métier</th><th>Taux / échelle</th><th>Brut / an</th><th>Net / an</th></tr></thead>
+      <tbody>
+        ${SALARY_JOBS.map((j) => `<tr><td><a href="${j.url}">Salaire ${j.name}</a></td><td>${j.scale ? `${fInt(j.scale.y2526[0])} – ${fInt(j.scale.y2526[1])}` : `${f$(j.qc[1])}/h (médiane)`}</td><td>${fInt(j.annual)}${j.scale ? " (échelon 1)" : ""}</td><td>${fInt(j.net)}</td></tr>`).join("\n        ")}
+        <tr><td><a href="/salaire-moyen-quebec/">Salaire moyen au Québec</a></td><td>${f$(AVG.hourly)}/h (moyenne)</td><td>${fInt(AVG_ANNUAL)}</td><td>${fInt(netPay(AVG_ANNUAL).net)}</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Taux médians du Guichet-Emplois (mis à jour le 18 novembre 2026, période 2024-2025) × heures annuelles indiquées sur chaque page; enseignant&nbsp;: échelle de l'entente nationale 2025-2026. Net&nbsp;: notre calcul 2026.</p>
+    <h2 id="hub-how">Comment lire ces pages</h2>
+    <p>Chaque page de métier donne le taux horaire bas, médian et haut, sa conversion en salaire annuel, le net par mois, aux deux semaines et à l'heure, les taux de chaque région économique, et, pour le secteur public, l'échelle de la convention collective. Un calculateur prérempli permet ensuite d'entrer votre propre salaire.</p>
+    <p>Pour un autre salaire, utilisez le <a href="/calcul-salaire-net-quebec/">calcul du salaire net</a>, le <a href="/calcul-paie-net-quebec/">calcul de la paie nette</a> ou le <a href="/calcul-impot-quebec/">calcul d'impôt</a>.</p>
+  </section>
+  ${salaryCard("fr")}`
+});
 
 const BLOG = "/blog/";
 
@@ -3562,6 +4385,19 @@ ${carTable(CAR_PRICES)}
       </tbody>
     </table>
     <p>Depuis 2019, le Québec oblige les entreprises de l'extérieur du Québec, y compris les entreprises étrangères et les plateformes numériques, à s'inscrire et à percevoir la TVQ sur leurs ventes aux consommateurs québécois. Ottawa a fait de même pour la TPS en 2021. C'est pourquoi un abonnement de 16,99&nbsp;$ coûte 19,53&nbsp;$ taxes incluses.</p>
+    <h2 id="numerique">Taxe sur les produits numériques au Québec (« digital goods tax »)</h2>
+    <p>Un produit numérique acheté par un consommateur québécois (abonnement de diffusion en continu, application, jeu téléchargé, livre numérique, logiciel infonuagique) porte <strong>la TPS de 5&nbsp;% et la TVQ de 9,975&nbsp;%</strong>, soit 14,975&nbsp;%, comme un bien acheté en magasin. Il n'existe pas de taxe numérique distincte pour le consommateur&nbsp;: c'est la taxe de vente habituelle, que le fournisseur étranger doit maintenant percevoir.</p>
+    <table class="data-table">
+      <thead><tr><th>Règle</th><th>En vigueur depuis</th><th>Qui perçoit</th></tr></thead>
+      <tbody>
+        <tr><td>TVQ sur les ventes de fournisseurs hors Québec et de plateformes numériques</td><td>1<sup>er</sup> janvier 2019</td><td>Fournisseur inscrit au régime désigné (numéro de TVQ se terminant par NR)</td></tr>
+        <tr><td>TPS/TVH sur les ventes numériques de fournisseurs non-résidents</td><td>1<sup>er</sup> juillet 2021</td><td>Fournisseur inscrit au régime simplifié</td></tr>
+        <tr><td>Seuil d'inscription des fournisseurs étrangers</td><td colspan="2">Plus de 30&nbsp;000&nbsp;$ de ventes taxables aux consommateurs sur 12 mois</td></tr>
+      </tbody>
+    </table>
+    <p>Abonnements numériques courants, taxes incluses&nbsp;:</p>
+${addTable("fr", [4.99, 9.99, 12.99, 16.99, 19.99, 69.99])}
+    <p class="note">Sources, vérifiées le 2 décembre 2026&nbsp;: <a href="https://www.canada.ca/fr/agence-revenu/services/impot/entreprises/sujets/tps-tvh-entreprises/economie-numerique.html" rel="noopener">ARC, TPS/TVH et l'économie numérique</a>; <a href="https://www.revenuquebec.ca/fr/entreprises/taxes/tpstvh-et-tvq/cas-particuliers-tpstvh-et-tvq/fournisseurs-hors-quebec/" rel="noopener">Revenu Québec, fournisseurs hors Québec</a>.</p>
     <h2>Exemples d'achats en ligne livrés au Québec</h2>
 ${addTable("fr", [16.99, 25, 50, 100, 250, 500, 1000])}
     <h2>Achats aux États-Unis : les seuils de 40 $ et 150 $</h2>
@@ -3727,7 +4563,7 @@ ${lodgingTable([80, 100, 125, 150, 200, 250, 300, 400])}
     intro: "Sales tax, what it applies to, and the other taxes you'll run into in Quebec in 2026.",
     datePublished: "2026-11-17",
     answer:
-      "<p>The sales tax in Quebec is <strong>14.975%</strong>: the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec Sales Tax). Both are calculated on the price before tax, so a $100 item costs <strong>$114.98</strong>. Multiply a price by <strong>1.14975</strong> to get the total; divide a total by 1.14975 to remove the tax.</p>",
+      "<p>The sales tax in Quebec is <strong>14.975%</strong>: the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec Sales Tax). Both are calculated on the price before tax, so a $100 item costs <strong>$114.98</strong>. Multiply a price by <strong>1.14975</strong> to get the total; divide a total by 1.14975 to remove the tax. Try any amount in the <a href=\"/quebec-tax-calculator/\">Quebec sales tax calculator</a>.</p>",
     facts: [
       { k: "GST (federal)", v: "5%" },
       { k: "QST (Quebec)", v: "9.975%" },
@@ -3800,7 +4636,7 @@ ${provinceTable("en")}
     intro: "The tax rate in Montreal, what it applies to, and the extra tax on hotels.",
     datePublished: "2026-11-30",
     answer:
-      "<p>The sales tax in Montreal is <strong>14.975%</strong>: the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec). Montreal has <strong>no city sales tax</strong>, so the rate is the same as everywhere else in Quebec: a $100 purchase costs <strong>$114.98</strong>. Hotels and short-term rentals also charge a <strong>3.5% lodging tax</strong>.</p>",
+      "<p>The sales tax in Montreal is <strong>14.975%</strong>: the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec). Montreal has <strong>no city sales tax</strong>, so the rate is the same as everywhere else in Quebec: a $100 purchase costs <strong>$114.98</strong>. Hotels and short-term rentals also charge a <strong>3.5% lodging tax</strong>. For any price, use the <a href=\"/quebec-tax-calculator/\">Quebec sales tax calculator</a>.</p>",
     facts: [
       { k: "GST", v: "5%" },
       { k: "QST", v: "9.975%" },
@@ -3850,7 +4686,7 @@ ${addTable("en", [5, 10, 20, 50, 100, 200, 500, 1000])}
     intro: "Why Quebec uses GST + QST instead, and what that means on a receipt.",
     datePublished: "2026-11-30",
     answer:
-      "<p><strong>No.</strong> Quebec has <strong>no HST</strong> and no tax called PST. It charges the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec Sales Tax), which is Quebec's own provincial sales tax. Together they make <strong>14.975%</strong>: a $100 purchase costs $114.98. The QST is harmonized with the GST (same rules, same base), but the two are still charged as separate taxes.</p>",
+      "<p><strong>No.</strong> Quebec has <strong>no HST</strong> and no tax called PST. It charges the <strong>5% GST</strong> (federal) plus the <strong>9.975% QST</strong> (Quebec Sales Tax), which is Quebec's own provincial sales tax. Together they make <strong>14.975%</strong>: a $100 purchase costs $114.98. The QST is harmonized with the GST (same rules, same base), but the two are still charged as separate taxes. Work out both with the <a href=\"/quebec-tax-calculator/\">Quebec sales tax calculator</a>.</p>",
     facts: [
       { k: "HST in Quebec", v: "No" },
       { k: "PST in Quebec", v: "QST 9.975%" },
@@ -3891,7 +4727,7 @@ ${provinceTable("en")}
     intro: "The real price of common \"plus tax\" prices, and how to work it out.",
     datePublished: "2026-11-30",
     answer:
-      "<p><strong>\"Plus tax\"</strong> means the price shown does not include sales tax: it is added when you pay. In Quebec that's <strong>14.975%</strong> (5% GST + 9.975% QST), so multiply the price by <strong>1.14975</strong>. Example: <strong>$39.99 plus tax = $45.98</strong>.</p>",
+      "<p><strong>\"Plus tax\"</strong> means the price shown does not include sales tax: it is added when you pay. In Quebec that's <strong>14.975%</strong> (5% GST + 9.975% QST), so multiply the price by <strong>1.14975</strong>. Example: <strong>$39.99 plus tax = $45.98</strong>. Any other price: <a href=\"/quebec-tax-calculator/\">Quebec sales tax calculator</a>.</p>",
     facts: [
       { k: "Plus tax", v: "Tax not included" },
       { k: "Quebec tax", v: "14.975%" },
@@ -3925,6 +4761,7 @@ const MONTHS = {
 };
 function monthName(iso, lang) { return MONTHS[lang === "en" ? "en" : "fr"][Number(iso.split("-")[1]) - 1]; }
 const posts = POSTS_RAW.map((p) => {
+  if (TOUCHED_DEC2.has(p.url)) p = { ...p, dateModified: DEC2 };
   const lang = p.lang || "fr";
   // EN guides sit outside the (French) blog index: Home › guide
   const crumbs = lang === "en"
@@ -4004,6 +4841,7 @@ const blogPages = [blogIndex, ...posts];
 /* --------------------------------- write ---------------------------------- */
 
 const root = __dirname;
+for (const p of pages) if (TOUCHED_DEC2.has(p.url)) p.modified = DEC2;
 [...pages, ...blogPages].forEach((p) => {
   const html = layout(p);
   const outPath = path.join(root, p.out);
@@ -4096,6 +4934,11 @@ ${PROV.map((p) => `- ${p.fr}: ${stripTags(provParts(p, "fr"))} = ${stripTags(pct
 - Calcul pourboire Québec (avant taxes): ${SITE}/calcul-pourboire-quebec/
 - TPS TVQ Calculator (English): ${SITE}/tps-tvq-calculator/
 - Ontario Sales Tax Calculator (English): ${SITE}/ontario-sales-tax-calculator/
+- Dates de versement 2026 (RRQ, crédit TPS, ACE, allocation famille, PSV): ${SITE}/dates-versement-2026-quebec/
+- Quebec Payment Dates 2026 (English): ${SITE}/quebec-payment-dates-2026/
+- Jours fériés 2026 au Québec + indemnité (1/20): ${SITE}/jours-feries-quebec-2026/
+- Quebec Statutory Holidays 2026 (English): ${SITE}/quebec-statutory-holidays-2026/
+- Salaires au Québec 2026 (brut et net par métier): ${SITE}/salaire-quebec/
 
 ## Guides (blogue)
 ${POSTS_RAW.map((p) => `- ${stripTags(p.h1)}: ${SITE}${p.url}`).join("\n")}
