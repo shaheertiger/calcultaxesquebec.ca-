@@ -142,6 +142,7 @@ Le site suit les recommandations des Bing Webmaster Guidelines&nbsp;:
   node build.js                 # régénère le sitemap
   node scripts/indexnow.js      # soumet toutes les URLs du sitemap à IndexNow
   node scripts/indexnow.js /tps-tvq-en-ligne/   # ou seulement certaines pages
+  node scripts/indexnow.js --since <sha>        # pages modifiées + URLs supprimées/redirigées depuis <sha>
   ```
 
 - **Vérification Bing Webmaster Tools** : collez votre code dans la constante
