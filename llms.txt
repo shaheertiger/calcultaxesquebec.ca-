@@ -68,6 +68,11 @@
 - Calcul pourboire Québec (avant taxes): https://www.calcultaxesquebec.ca/calcul-pourboire-quebec/
 - TPS TVQ Calculator (English): https://www.calcultaxesquebec.ca/tps-tvq-calculator/
 - Ontario Sales Tax Calculator (English): https://www.calcultaxesquebec.ca/ontario-sales-tax-calculator/
+- Dates de versement 2026 (RRQ, crédit TPS, ACE, allocation famille, PSV): https://www.calcultaxesquebec.ca/dates-versement-2026-quebec/
+- Quebec Payment Dates 2026 (English): https://www.calcultaxesquebec.ca/quebec-payment-dates-2026/
+- Jours fériés 2026 au Québec + indemnité (1/20): https://www.calcultaxesquebec.ca/jours-feries-quebec-2026/
+- Quebec Statutory Holidays 2026 (English): https://www.calcultaxesquebec.ca/quebec-statutory-holidays-2026/
+- Salaires au Québec 2026 (brut et net par métier): https://www.calcultaxesquebec.ca/salaire-quebec/
 
 ## Guides (blogue)
 - Comment calculer la TPS et la TVQ au Québec?: https://www.calcultaxesquebec.ca/comment-calculer-tps-tvq-quebec/
