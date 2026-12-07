@@ -2994,7 +2994,10 @@ pages.push({
   </section>`
 });
 
-/* ---- statutory holidays: LNT art. 60 + Loi sur la fête nationale art. 2 (dates follow the rules in the law) ---- */
+/* ---- statutory holidays: LNT art. 60 + Loi sur la fête nationale art. 2 (dates follow the rules in the law) ----
+ * Rules as listed by the CNESST, https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays/statutory-holidays
+ * (FR: https://www.cnesst.gouv.qc.ca/fr/conditions-travail/conges/jours-feries-chomes-payes). Checked 2026-12-07; 2027 gives
+ * Jan 1, Good Friday Mar 26 / Easter Monday Mar 29, May 24, Jun 24, Jul 1, Sep 6, Oct 11, Dec 25 (scripts/holidays.test.js). */
 function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return Date.UTC(y, mo - 1, da); }
 const fromMs = (ms) => new Date(ms).toISOString().slice(0, 10);
 const DAY = 86400000;
@@ -3021,7 +3024,7 @@ const LNT = "https://www.legisquebec.gouv.qc.ca/fr/document/lc/N-1.1", LFN = "ht
 const CNESST = { fr: "https://www.cnesst.gouv.qc.ca/fr/conditions-travail/conges/jours-feries-chomes-payes", en: "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays" };
 function holidayTable(lang, list, id) {
   const fr = lang !== "en";
-  const rows = list.map((h) => `<tr data-date="${h.alt || h.d}"${h === NEXT_HOL ? ' class="next"' : (h.alt || h.d) < DEC2 ? ' class="past"' : ""}><td>${h[fr ? "fr" : "en"]}<br><small>${h.rule[fr ? "fr" : "en"]}</small></td><td>${dayLabel(h.d, lang)}${h.alt ? `<br>${fr ? "ou" : "or"} ${dayLabel(h.alt, lang)}` : ""}</td></tr>`).join("\n        ");
+  const rows = list.map((h) => `<tr data-date="${h.alt || h.d}"${h.alt ? ` data-show="${h.d}"` : ""} data-name="${h[fr ? "fr" : "en"]}"${h === NEXT_HOL ? ' class="next"' : (h.alt || h.d) < DEC2 ? ' class="past"' : ""}><td>${h[fr ? "fr" : "en"]}<br><small>${h.rule[fr ? "fr" : "en"]}</small></td><td>${dayLabel(h.d, lang)}${h.alt ? `<br>${fr ? "ou" : "or"} ${dayLabel(h.alt, lang)}` : ""}</td></tr>`).join("\n        ");
   return `    <table class="data-table dates wrap" id="${id}" data-dates>
       <thead><tr><th>${fr ? "Jour férié" : "Holiday"}</th><th>${fr ? "Date" : "Date"}</th></tr></thead>
       <tbody>
@@ -3079,7 +3082,7 @@ pages.push({
     { q: "Faut-il avoir travaillé la veille pour être payé?", a: "Il ne faut pas s'être absenté sans l'autorisation de l'employeur ou sans raison valable le jour ouvrable qui précède ou qui suit le jour férié (art. 65). Aucune durée minimale de service n'est exigée." }
   ],
   body:
-    `  <div class="next-box"><span class="tag">Prochain jour férié</span><ul><li><span>${NEXT_HOL.fr}</span><b data-next-for="hol-2026-fr">${dayLabel(NEXT_HOL.d, "fr")}</b></li><li><span>Vacances de la construction (hiver)</span><b>${dayLabel(CCQ.winter[0], "fr", false)} → ${dayLabel(CCQ.winter[1], "fr", false)}</b></li></ul></div>
+    `  <div class="next-box"><span class="tag">Prochain jour férié</span><ul><li><span data-next-name-for="hol-2026-fr hol-2027-fr">${NEXT_HOL.fr}</span><b data-next-for="hol-2026-fr hol-2027-fr">${dayLabel(NEXT_HOL.d, "fr")}</b></li><li><span>Vacances de la construction (hiver)</span><b>${dayLabel(CCQ.winter[0], "fr", false)} → ${dayLabel(CCQ.winter[1], "fr", false)}</b></li></ul></div>
   <section class="content" aria-labelledby="hol-title">
     <h2 id="hol-title">Liste des jours fériés 2026 au Québec</h2>
     <p>Jours fériés et chômés prévus par la Loi sur les normes du travail (art. 60) et la Loi sur la fête nationale (art. 2). Le prochain est en gras&nbsp;:</p>
@@ -3143,7 +3146,7 @@ pages.push({
     { q: "What do I get if I work on a statutory holiday?", a: "Your pay for the hours worked plus the holiday pay, or a compensatory day off within 3 weeks before or after the holiday (s. 63)." }
   ],
   body:
-    `  <div class="next-box"><span class="tag">Next statutory holiday</span><ul><li><span>${NEXT_HOL.en}</span><b data-next-for="hol-2026-en">${dayLabel(NEXT_HOL.d, "en")}</b></li><li><span>Construction holiday (winter)</span><b>${dayLabel(CCQ.winter[0], "en", false)} → ${dayLabel(CCQ.winter[1], "en", false)}</b></li></ul></div>
+    `  <div class="next-box"><span class="tag">Next statutory holiday</span><ul><li><span data-next-name-for="hol-2026-en hol-2027-en">${NEXT_HOL.en}</span><b data-next-for="hol-2026-en hol-2027-en">${dayLabel(NEXT_HOL.d, "en")}</b></li><li><span>Construction holiday (winter)</span><b>${dayLabel(CCQ.winter[0], "en", false)} → ${dayLabel(CCQ.winter[1], "en", false)}</b></li></ul></div>
   <section class="content" aria-labelledby="hol-title-en">
     <h2 id="hol-title-en">List of Quebec statutory holidays 2026</h2>
 ${holidayTable("en", HOL26, "hol-2026-en")}

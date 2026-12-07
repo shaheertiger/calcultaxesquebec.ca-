@@ -174,6 +174,7 @@ const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail }
 
 /* 7. reverse-tax unit test (5 cases, build math + calculator.js) */
 for (const r of require("./reverse-tax.test.js")) check("reverse-tax " + r.line, r.ok);
+for (const r of require("./holidays.test.js")) check("holidays " + r.line, r.ok);
 
 
 /* 7. Dec 2 2026 (Batch 1): English sales-tax page is the EN hub */

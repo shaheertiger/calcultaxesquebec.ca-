@@ -2,17 +2,26 @@
  * holiday, overtime excluded; 1/60 of 12 weeks for employees paid wholly or partly by commission. Vanilla JS. */
 (function () {
   "use strict";
+  /* Amount typed in French or English: "1 000", "1,000", "1000,50", "1,000.50", "1.000,50", "4 000,25".
+   * Spaces are grouping. With both "." and ",", the last one is the decimal mark. With only one kind: used more
+   * than once, or once with exactly 3 digits after it, it is grouping ("1,000", "1.000"); otherwise decimal ("49,99"). */
+  function parse(str) {
+    var m = String(str || "").replace(/[^0-9.,]/g, "");
+    if (!m) return 0;
+    var last = Math.max(m.lastIndexOf("."), m.lastIndexOf(",")), dec = -1;
+    if (last >= 0) {
+      var mixed = m.indexOf(".") >= 0 && m.indexOf(",") >= 0;
+      var once = m.split(m[last]).length === 2, tail = m.length - last - 1;
+      if (mixed || (once && tail !== 3)) dec = last;
+    }
+    var v = dec < 0 ? parseFloat(m.replace(/[.,]/g, "")) : parseFloat((m.slice(0, dec).replace(/[.,]/g, "") || "0") + "." + (m.slice(dec + 1).replace(/[.,]/g, "") || "0"));
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  if (typeof module !== "undefined" && module.exports) { module.exports = { parse: parse }; return; }
   var root = document.querySelector("[data-ferie]");
   if (!root) return;
   var en = document.documentElement.getAttribute("data-lang") === "en";
   var fmt = new Intl.NumberFormat(en ? "en-CA" : "fr-CA", { style: "currency", currency: "CAD" });
-  function parse(str) {
-    var m = String(str || "").replace(/[^0-9.,]/g, "");
-    if (!m) return 0;
-    var idx = Math.max(m.lastIndexOf("."), m.lastIndexOf(","));
-    var v = idx < 0 ? parseFloat(m) : parseFloat((m.slice(0, idx).replace(/[.,]/g, "") || "0") + "." + (m.slice(idx + 1).replace(/[.,]/g, "") || "0"));
-    return isFinite(v) && v > 0 ? v : 0;
-  }
   function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
   var input = root.querySelector("[data-ferie-input]"), mode = root.querySelector("[data-ferie-mode]");
   var lbl = root.querySelector("[data-ferie-label]");
