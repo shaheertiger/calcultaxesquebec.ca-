@@ -29,6 +29,9 @@ const TOUCHED_DEC2 = new Set([
  * Leave empty to omit the tag (Bing also auto-verifies via the IndexNow key file). */
 const BING_VERIFICATION = "";
 
+/* Google AdSense publisher ID (site verification meta + auto ads script + /ads.txt). */
+const ADSENSE_CLIENT = "ca-pub-2128579868272786";
+
 /* IndexNow key — the key file lives at /<key>.txt (Bing/IndexNow instant indexing). */
 const INDEXNOW_KEY = "74d5a7f9a4cb4affadf38a391aa7dcff";
 
@@ -459,6 +462,8 @@ function layout(page) {
   <meta name="theme-color" content="#0A0A0A">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="format-detection" content="telephone=no">${BING_VERIFICATION ? `\n  <meta name="msvalidate.01" content="${BING_VERIFICATION}">` : ""}
+  <meta name="google-adsense-account" content="${ADSENSE_CLIENT}">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Calcul Taxes Québec">
@@ -4963,6 +4968,12 @@ Allow: /
 Sitemap: ${SITE}/sitemap.xml
 `;
 fs.writeFileSync(path.join(root, "robots.txt"), robots);
+
+/* ads.txt — authorizes Google AdSense to sell ads on this domain */
+fs.writeFileSync(
+  path.join(root, "ads.txt"),
+  `google.com, ${ADSENSE_CLIENT.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0\n`
+);
 console.log("wrote robots.txt");
 void INDEXNOW_KEY;
 
